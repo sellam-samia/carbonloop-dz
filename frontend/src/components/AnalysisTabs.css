@@ -1,0 +1,17 @@
+.at-tabs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.dash .at-tabs a {
+  display: grid; place-items: center;
+  min-width: 128px; height: 35px; padding: 0 20px;
+  border-radius: 999px; background: #f6f2ea;
+  font-size: 13px; font-weight: 600; color: #14323a;
+  transition: background .15s;
+}
+.dash .at-tabs a:hover { background: #fff; }
+.dash .at-tabs a.on {
+  background: #2a6b5e; color: #fff;
+  box-shadow: 0 3px 0 -1px #2a6b5e; /* underline under the active tab */
+  margin-bottom: 1px;
+}
+@media (max-width: 600px) {
+  .dash .at-tabs a { min-width: 0; flex: 1; padding: 0 12px; }
+}

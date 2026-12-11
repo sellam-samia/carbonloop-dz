@@ -1,0 +1,75 @@
+/* Header/sidebar styles come from DashboardPage.css */
+.rp-main {
+  --green: #2a6b5e;
+  --dark: #14323a;
+  background: #eee9e2;
+  padding: 44px clamp(16px, 2.2vw, 26px) 40px clamp(16px, 2.2vw, 26px);
+  color: var(--dark);
+  min-width: 0;
+}
+
+/* Title */
+.rp-head { margin-bottom: 28px; }
+.rp-head h1 { font-size: 28px; font-weight: 700; color: #14323a; line-height: 1.2; }
+.rp-head p {
+  margin-top: 4px; padding-bottom: 4px;
+  font-size: 14px; color: #1d3a45;
+  border-bottom: 1px solid #d9d4cb;
+}
+
+/* Tabs */
+.rp-tabs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.dash .rp-tabs a {
+  display: grid; place-items: center;
+  min-width: 138px; height: 37px; padding: 0 20px;
+  border-radius: 999px; background: #f6f2ea;
+  font-size: 14px; font-weight: 600; color: var(--dark);
+  transition: background .15s;
+}
+.dash .rp-tabs a:hover { background: #fff; }
+.dash .rp-tabs a.on {
+  background: var(--green); color: #fff;
+  box-shadow: 0 3px 0 -1px var(--green); /* underline under the active tab */
+  margin-bottom: 1px;
+}
+
+/* Card */
+.rp-card { background: #fbf8f3; border-radius: 12px; overflow: hidden; }
+.rp-body { padding: 18px 28px 20px; }
+.rp-body h2 { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+.rp-body ul { display: flex; flex-direction: column; gap: 11px; }
+.rp-body li { display: flex; align-items: center; gap: 12px; font-size: 14.500px; }
+.rp-body li svg { flex: none; }
+
+/* Actions area */
+.rp-actions {
+  display: flex; gap: 18px; flex-wrap: wrap;
+  padding: 10px 26px 14px; background: #f3f1ea;
+}
+.dash .rp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+  height: 53px; padding: 0 28px; border-radius: 12px;
+  border: 1.5px solid var(--green); background: #fff; color: var(--green);
+  font-size: 15px; font-weight: 700; transition: background .15s;
+}
+.dash .rp-btn:hover { background: #eef5ef; }
+.dash .rp-btn.primary { background: var(--green); color: #fff; padding: 0 26px; }
+.dash .rp-btn.primary:hover { background: #235a4f; }
+
+/* Footer note */
+.rp-foot { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 8px; font-size: 12.500px; color: #34495a; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .rp-head h1 { font-size: 24px; }
+  .dash .rp-tabs a { min-width: 0; flex: 1; padding: 0 12px; }
+  .rp-body { padding: 16px; }
+  .rp-actions { padding: 12px 16px; }
+  .dash .rp-btn { width: 100%; }
+}
+
+/* Print: only the report content (used by the temporary window.print()) */
+@media print {
+  .d-top, .d-side, .rp-tabs, .rp-actions, .rp-foot { display: none !important; }
+  .d-body { display: block; }
+}

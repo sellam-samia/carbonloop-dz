@@ -1,19 +1,12 @@
 import { useRef, useState } from "react";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (classes .dash, .d-top, .d-side...)
+import DashboardSidebar from "../../components/DashboardSidebar.jsx";
+import SidebarToggle from "../../components/SidebarToggle.jsx";
 import "./ImportPage.css";
 
 const USER = "Imene Yaddaden";
 const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
 const ALLOWED = ["zip", "csv", "xlsx", "xls"];
-
-const FIELDS = [
-  "Code usine",
-  "Année",
-  "Consommation",
-  "Émissions CO₂",
-  "Coût énergétique",
-  "Secteur",
-];
 
 const SAMPLE_CSV =
   "code_usine,annee,consommation,emissions_co2,cout_energetique,secteur\n" +
@@ -40,18 +33,22 @@ const Ico = ({ n, size = 18, fill = "none" }) => (
   </svg>
 );
 
-export default function ImportPage() {
-  const [lang, setLang] = useState("fr");
+export default function ImportPage({
+  lang, onLangChange, sidebarExpanded, onSidebarToggle,
+  onSidebarHoverChange, onSidebarFocusChange, copy,
+}) {
+  const shell = copy.shell;
+  const t = copy.import;
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(false);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef(null);
 
   const validate = (f) => {
     const ext = f.name.split(".").pop()?.toLowerCase();
-    if (!ALLOWED.includes(ext)) return "Format non accepté (.csv, .xlsx, .xls, .zip).";
-    if (f.size > MAX_SIZE) return "Le fichier dépasse la taille maximale de 10 Mo.";
+    if (!ALLOWED.includes(ext)) return "format";
+    if (f.size > MAX_SIZE) return "size";
     return "";
   };
 
@@ -59,7 +56,7 @@ export default function ImportPage() {
     if (!f) return;
     const err = validate(f);
     setError(err);
-    setStatus("");
+    setStatus(false);
     setFile(err ? null : f);
   };
 
@@ -74,27 +71,30 @@ export default function ImportPage() {
 
   const analyze = () => {
     if (!file) return;
-    setStatus("L’analyse sera disponible après la connexion du service backend.");
+    setStatus(true);
   };
 
   return (
     <div className="dash">
       <header className="d-top">
-        <a className="d-logo" href="/">
-          <svg viewBox="0 0 36 28" width="34" height="26" aria-hidden="true">
-            <path d="M1 3c10 0 16 6 16 16v7C7 24 1 16 1 3z" fill="#238573" />
-            <path d="M35 3c-10 0-16 6-16 16v7c10-2 16-10 16-23z" fill="#1d4e5a" />
-          </svg>
-          CARBONLOOP <span>DZ</span>
-        </a>
-        <nav className="d-crumb" aria-label="Breadcrumb">
-          <Ico n="home" size={22} /> <span>Mon entreprise</span> <i>›</i> <strong>Importer des données</strong>
+        <div className="d-brand">
+          <SidebarToggle expanded={sidebarExpanded} onToggle={onSidebarToggle} labels={shell} />
+          <a className="d-logo" href="/">
+            <svg viewBox="0 0 36 28" width="34" height="26" aria-hidden="true">
+              <path d="M1 3c10 0 16 6 16 16v7C7 24 1 16 1 3z" fill="#238573" />
+              <path d="M35 3c-10 0-16 6-16 16v7c10-2 16-10 16-23z" fill="#1d4e5a" />
+            </svg>
+            CARBONLOOP <span>DZ</span>
+          </a>
+        </div>
+        <nav className="d-crumb" aria-label={shell.breadcrumb}>
+          <Ico n="home" size={22} /> <span>{shell.company}</span> <i>›</i> <strong>{t.title}</strong>
         </nav>
         <div className="d-right">
           <div className="d-lang">
-            {["en", "fr"].map((c) => (
-              <button key={c} type="button" aria-pressed={lang === c} onClick={() => setLang(c)}>
-                {c.toUpperCase()}
+            {["en", "fr"].map((code) => (
+              <button key={code} type="button" aria-pressed={lang === code} onClick={() => onLangChange(code)}>
+                {code.toUpperCase()}
               </button>
             ))}
           </div>
@@ -106,26 +106,24 @@ export default function ImportPage() {
         </div>
       </header>
 
-      <div className="d-body">
-        <aside className="d-side">
-          <p className="d-group">ACCUEIL</p>
-          <a className="d-link" href="/dashboard"><Ico n="home" size={22} />Tableau de bord</a>
-          <a className="d-link" href="/profile"><Ico n="building" size={22} />Profil</a>
-          <p className="d-group">DONNÉES</p>
-          <a className="d-link on" href="/import"><Ico n="upload" size={22} />Importer des données</a>
-          <a className="d-link" href="/history"><Ico n="history" size={22} />Historique</a>
-        </aside>
+      <div className={`d-body${sidebarExpanded ? " sidebar-expanded" : ""}`}>
+        <DashboardSidebar
+          active="import"
+          labels={shell}
+          onHoverChange={onSidebarHoverChange}
+          onFocusChange={onSidebarFocusChange}
+        />
 
         <main className="imp-main">
           <div className="imp-head">
-            <h1>Importer des données</h1>
-            <p>Chargez vos fichiers pour analyser vos données.</p>
+            <h1>{t.title}</h1>
+            <p>{t.description}</p>
           </div>
 
           <section className="imp-grid">
             {/* 1 - Choisir le fichier */}
             <article className="imp-card">
-              <h2><span className="imp-num">1</span>Choisir le fichier</h2>
+              <h2><span className="imp-num">1</span>{t.chooseFile}</h2>
 
               <div
                 className={`imp-drop${dragging ? " drag" : ""}${file ? " has-file" : ""}`}
@@ -138,6 +136,7 @@ export default function ImportPage() {
                   type="file"
                   hidden
                   accept=".zip,.csv,.xlsx,.xls"
+                  aria-label={t.chooseFile}
                   onChange={(e) => {
                     pickFile(e.target.files?.[0]);
                     e.currentTarget.value = "";
@@ -148,9 +147,9 @@ export default function ImportPage() {
                     <Ico n="file" size={28} />
                     <div>
                       <strong>{file.name}</strong>
-                      <span>{(file.size / 1024).toFixed(1)} Ko</span>
+                      <span>{(file.size / 1024).toFixed(1)} {t.fileSizeUnit}</span>
                     </div>
-                    <button type="button" aria-label="Retirer le fichier"
+                    <button type="button" aria-label={t.removeFile}
                       onClick={() => { setFile(null); inputRef.current.value = ""; }}>
                       <Ico n="close" size={16} />
                     </button>
@@ -158,59 +157,59 @@ export default function ImportPage() {
                 ) : (
                   <>
                     <Ico n="upload" size={40} />
-                    <p>Glissez un fichier ici ou</p>
+                    <p>{t.dropPrompt}</p>
                     <p>
                       <button type="button" className="imp-link" onClick={() => inputRef.current.click()}>
-                        parcourir vos fichiers
+                        {t.browse}
                       </button>{" "}
-                      • ZIP, CSV, XLSX, XLS
+                      • {t.formatsInline}
                     </p>
                   </>
                 )}
               </div>
 
-              {error && <p className="imp-error" role="alert">{error}</p>}
-              {status && <p className="imp-status" role="status">{status}</p>}
+              {error && <p className="imp-error" role="alert">{t.errors[error]}</p>}
+              {status && <p className="imp-status" role="status">{t.backendNotice}</p>}
 
               <button type="button" className="imp-outline" onClick={useSample}>
                 <Ico n="folder" size={16} fill="currentColor" />
-                Choisir un fichier d’exemple
+                {t.sample}
               </button>
             </article>
 
             {/* 2 - Créer le fichier */}
             <article className="imp-card">
-              <h2><span className="imp-num">2</span>Créer le fichier</h2>
+              <h2><span className="imp-num">2</span>{t.createFile}</h2>
               <table className="imp-table">
                 <tbody>
-                  {FIELDS.map((f, i) => (
-                    <tr key={f}>
-                      <td>Champ {i + 1}</td>
-                      <td>{f}</td>
+                  {t.fields.map((field, i) => (
+                    <tr key={field}>
+                      <td>{t.fieldNumber} {i + 1}</td>
+                      <td>{field}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <p className="imp-note">
                 <Ico n="info" size={16} />
-                Assurez-vous que votre fichier respecte le format attendu pour éviter les erreurs d’importation.
+                {t.formatNote}
               </p>
             </article>
           </section>
 
           {/* 3 - Lancer l'analyse */}
           <section className="imp-card imp-run">
-            <h2><span className="imp-num">3</span>Lancer l’analyse des données</h2>
-            <p>Une fois votre fichier prêt, cliquez sur le bouton pour démarrer l’analyse.</p>
+            <h2><span className="imp-num">3</span>{t.analyzeTitle}</h2>
+            <p>{t.analyzeDescription}</p>
             <button type="button" className="imp-analyze" disabled={!file} onClick={analyze}>
               <Ico n="play" size={14} fill="currentColor" />
-              Analyser les données
+              {t.analyze}
             </button>
           </section>
 
           <p className="imp-footer">
             <Ico n="info" size={14} />
-            Formats acceptés : .zip, .csv, .xlsx, .xls <span>|</span> Taille maximale : 10 Mo
+            {t.formats} <span>|</span> {t.maxSize}
           </p>
         </main>
       </div>

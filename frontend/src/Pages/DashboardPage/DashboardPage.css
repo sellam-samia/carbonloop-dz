@@ -9,12 +9,18 @@
 
 /* Top bar */
 .dash .d-top { height: 63px; background: var(--sage); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 42px; }
+.d-brand { display: flex; align-items: center; gap: 14px; flex: none; }
+.dash .d-menu-toggle {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+  border-radius: 8px; background: rgba(255,255,255,.55); color: #174b42;
+}
+.dash .d-menu-toggle:hover { background: #fff; }
 .d-logo { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 700; white-space: nowrap; }
 .d-logo span { color: #196f60; margin-left: -6px; }
-.d-crumb { display: flex; align-items: center; gap: 12px; font-size: 14.500px; color: #34495a; }
+.d-crumb { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; flex: 1; font-size: 14.500px; color: #34495a; }
 .d-crumb i { font-style: normal; }
 .d-crumb strong { font-weight: 600; color: var(--ink); }
-.d-right { display: flex; align-items: center; gap: 40px; }
+.d-right { display: flex; align-items: center; gap: 40px; flex: none; }
 .d-lang { display: flex; gap: 16px; }
 .dash .d-lang button { font-size: 17px; font-weight: 500; padding: 4px 2px; border-bottom: 2px solid transparent; }
 .d-lang button[aria-pressed="true"] { color: #196f60; border-bottom-color: #196f60; }
@@ -22,10 +28,19 @@
 .d-avatar { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #1d4e5a; display: grid; place-items: center; }
 
 /* Layout */
-.d-body { display: grid; grid-template-columns: 193px minmax(0, 1fr); min-height: calc(100vh - 63px); }
-.d-side { background: var(--sage); padding: 18px 0; }
-.dash .d-group { padding: 0 14px; margin: 10px 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #2c4a42; }
-.dash .d-link { display: flex; align-items: center; gap: 16px; padding: 12px 14px; margin-bottom: 4px; font-size: 13.500px; }
+.d-body {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr);
+  min-height: calc(100vh - 63px); transition: grid-template-columns .22s ease;
+}
+.d-body.sidebar-expanded { grid-template-columns: 193px minmax(0, 1fr); }
+.d-body > main { min-width: 0; }
+.d-side {
+  min-width: 0; overflow: hidden; background: var(--sage); padding: 18px 0;
+}
+.dash .d-group { display: none; padding: 0 14px; margin: 10px 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #2c4a42; }
+.dash .d-link { display: flex; align-items: center; justify-content: center; gap: 0; padding: 12px 0; margin-bottom: 4px; font-size: 0; }
+.d-body.sidebar-expanded .d-group { display: block; }
+.d-body.sidebar-expanded .d-link { justify-content: flex-start; gap: 16px; padding: 12px 14px; font-size: 13.500px; }
 .d-link.on { background: rgba(255,255,255,.35); font-weight: 600; }
 .d-main { padding: 51px clamp(16px, 5.5vw, 74px) 20px clamp(16px, 5.500vw, 62px); }
 
@@ -103,12 +118,16 @@
 @media (max-width: 1100px) { .d-kpis { grid-template-columns: repeat(2, 1fr); } .d-row.two, .d-row.three { grid-template-columns: 1fr; } }
 @media (max-width: 800px) {
   .dash .d-top { padding: 0 16px; } .d-crumb { display: none; } .d-right { gap: 16px; }
-  .d-body { grid-template-columns: 1fr; } .d-side { display: flex; overflow-x: auto; padding: 8px; align-items: center; }
-  .d-group { display: none; } .dash .d-link { white-space: nowrap; margin: 0; }
+  .d-brand { gap: 10px; }
+  .d-body { grid-template-columns: 56px minmax(0, 1fr); }
+  .d-body.sidebar-expanded { grid-template-columns: 168px minmax(0, 1fr); }
+  .d-side { padding: 12px 0; }
+  .d-body.sidebar-expanded .d-link { gap: 10px; padding: 12px 10px; white-space: nowrap; }
   .d-kpis { grid-template-columns: 1fr; } .d-sim { flex-wrap: wrap; }
 }
 @media (max-width: 480px) {
   .dash .d-top { gap: 8px; padding: 0 12px; }
+  .d-brand { gap: 6px; }
   .d-logo { gap: 6px; font-size: 15px; }
   .d-logo svg { width: 28px; height: auto; }
   .d-right { gap: 8px; }
@@ -117,4 +136,8 @@
   .dash .d-user { gap: 6px; padding-left: 8px; }
   .d-user-name { display: none; }
   .d-avatar { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d-body { transition: none; }
 }

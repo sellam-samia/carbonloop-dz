@@ -1,0 +1,90 @@
+/* Header/sidebar styles come from DashboardPage.css */
+.sm-main {
+  --green: #1d6b57;
+  --dark: #14323a;
+  background: #eee9e2;
+  padding: 36px clamp(16px, 2.4vw, 34px) 40px clamp(16px, 2.6vw, 32px);
+  color: var(--dark);
+  min-width: 0;
+}
+
+/* Title */
+.sm-head { margin-bottom: 8px; }
+.sm-head h1 { font-size: 26px; font-weight: 700; color: #14504a; line-height: 1.2; }
+.sm-head p {
+  margin-top: 4px; padding-bottom: 4px;
+  font-size: 13px; color: #1d3a45;
+  border-bottom: 1px solid #d9d4cb;
+}
+.sm-main .at-tabs { margin-top: 10px; margin-bottom: 26px; }
+
+/* Layout */
+.sm-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(16px, 2.6vw, 36px); align-items: start; max-width: 1100px; }
+.sm-card { background: #fbf8f3; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.sm-card h2 { display: flex; align-items: center; gap: 14px; font-size: 17px; font-weight: 700; color: #14504a; margin-bottom: 10px; }
+.sm-ic {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; background: #e8eee9; color: var(--green);
+}
+.sm-actions { margin-top: 15px; padding-bottom: 14px; } /* the design places this card slightly lower than the right one */
+
+/* Actions */
+.sm-actions ul { display: flex; flex-direction: column; gap: 9px; margin: 2px 0 14px; }
+.sm-actions label { display: flex; align-items: center; gap: 14px; font-size: 14.500px; cursor: pointer; }
+.sm-actions input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 22px; height: 22px; flex: none; border-radius: 5px;
+  border: 1.5px solid #8b9aa0; background: #fff; cursor: pointer;
+  display: grid; place-items: center; transition: background .12s, border-color .12s;
+}
+.sm-actions input[type="checkbox"]:checked {
+  background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 80% no-repeat;
+  border-color: var(--green);
+}
+.sm-actions input[type="checkbox"]:focus-visible { outline: 3px solid #2a9d88; outline-offset: 2px; }
+
+.dash .sm-calc {
+  width: 100%; height: 48px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  background: var(--green); color: #fff; border-radius: 12px;
+  font-size: 16px; font-weight: 700;
+}
+.dash .sm-calc:hover { background: #185a49; }
+
+/* Overview table */
+.sm-table { width: 100%; border-collapse: collapse; font-size: 14.500px; margin-top: 4px; }
+.sm-table th { height: 38px; font-size: 15px; font-weight: 700; border-bottom: 1px solid #e4e0d8; }
+.sm-table th:first-child { width: 36%; border-right: 1px solid #e4e0d8; }
+.sm-table th:nth-child(2) { border-right: 1px solid #e4e0d8; }
+.sm-table td { height: 37px; border-bottom: 1px solid #e4e0d8; }
+.sm-table td:first-child {
+  display: flex; align-items: center; gap: 14px; height: 37px;
+  padding-left: 8px; border-right: 1px solid #e4e0d8; border-bottom: 0;
+}
+.sm-table tr { border-bottom: 1px solid #e4e0d8; }
+.sm-table tbody tr:last-child { border-bottom: 0; }
+.sm-table td:first-child svg { color: var(--green); flex: none; }
+.sm-table td.c { text-align: center; }
+.sm-table td:nth-child(2):not([colspan]) { border-right: 1px solid #e4e0d8; }
+
+.sm-note {
+  display: flex; align-items: center; gap: 22px;
+  margin-top: 8px; padding: 8px 16px; border-radius: 8px;
+  background: #e1ede4; color: #1d4e3a; font-size: 12px; line-height: 1.35;
+}
+.sm-note svg { flex: none; color: var(--green); }
+
+/* Footer */
+.sm-foot { display: flex; align-items: center; gap: 10px; margin: 24px 0 0 0; font-size: 12.500px; color: #b5471b; }
+.sm-foot svg { color: var(--green); }
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .sm-grid { grid-template-columns: 1fr; }
+  .sm-actions { margin-top: 0; }
+}
+@media (max-width: 600px) {
+  .sm-head h1 { font-size: 22px; }
+  .sm-table { font-size: 12.500px; }
+  .sm-note { gap: 12px; }
+}
