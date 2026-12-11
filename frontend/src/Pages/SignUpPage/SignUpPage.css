@@ -1,0 +1,101 @@
+.login-page .signup-page__hero {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px;
+  background:
+    linear-gradient(rgba(15, 44, 63, 0.08), rgba(15, 44, 63, 0.08)),
+    url('../../assets/image 1.png') center 52% / cover no-repeat;
+}
+
+.login-page .signup-card {
+  width: 100%;
+  max-width: 860px;
+  min-height: 0;
+  padding: 36px 44px 28px;
+}
+
+.login-page .signup-card .login-card__title {
+  font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+}
+
+.login-page .signup-card .login-card__subtitle {
+  margin: 8px 0 24px;
+  font-size: 1rem;
+}
+
+.signup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 16px;
+  text-align: left;
+}
+
+.signup-grid__full,
+.signup-grid > .btn {
+  grid-column: 1 / -1;
+}
+
+.login-page .signup-field {
+  gap: 16px;
+}
+
+.signup-field select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.signup-field select:invalid {
+  color: var(--color-muted);
+}
+
+.signup-field select:disabled {
+  cursor: wait;
+}
+
+.login-page .signup-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.signup-status.error {
+  background: #fde8e6;
+  color: #9b1c1c;
+}
+
+.signup-status.ok {
+  background: #dff3e8;
+  color: #14573f;
+}
+
+.login-page .signup-card .btn--lg {
+  margin-top: 2px;
+}
+
+.login-page .signup-card__login {
+  margin-top: 18px;
+}
+
+.login-page .signup-card__login a {
+  margin-left: 4px;
+  color: var(--login-green);
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .login-page .signup-page__hero {
+    padding: 24px 14px;
+  }
+
+  .login-page .signup-card {
+    max-width: 560px;
+    padding: 28px 20px 24px;
+  }
+
+  .signup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

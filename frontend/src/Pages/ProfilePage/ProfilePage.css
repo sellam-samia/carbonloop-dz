@@ -1,0 +1,108 @@
+/* Header/sidebar styles come from DashboardPage.css */
+.pf-main {
+  --card: #f8f5ef;
+  --green: #14504a;
+  --dark: #14323a;
+  background: #eee9e2;
+  padding: 32px clamp(16px, 2.5vw, 28px) 40px clamp(16px, 2.5vw, 24px);
+  color: var(--dark);
+  min-width: 0;
+}
+
+/* Title */
+.pf-head { max-width: 762px; margin-bottom: 38px; }
+.pf-head h1 { font-size: 26px; font-weight: 700; color: var(--green); }
+.pf-head p {
+  margin-top: 4px; padding-bottom: 4px;
+  font-size: 11px; color: #34495a;
+  border-bottom: 1px solid #b9beb8;
+}
+
+/* Banner */
+.pf-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 16px 28px 16px 16px;
+  background: #124b47; color: #fff;
+  border-radius: 14px;
+  margin-bottom: 36px;
+}
+.pf-banner-info { flex: 1; min-width: 0; }
+.pf-banner h2 { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.pf-banner ul { display: flex; flex-wrap: wrap; }
+.pf-banner li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 24px; border-right: 1px solid rgba(255,255,255,.25);
+}
+.pf-banner li:first-child { padding-left: 0; }
+.pf-banner li:last-child { border-right: 0; }
+.pf-banner li div { display: flex; flex-direction: column; gap: 2px; }
+.pf-banner li span { font-size: 9px; color: #b9d4c6; }
+.pf-banner li b { font-size: 10px; font-weight: 700; }
+.pf-banner-actions {
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+  padding-left: 34px; border-left: 1px solid rgba(255,255,255,.25); align-self: stretch; justify-content: center;
+}
+.dash .pf-edit {
+  display: flex; align-items: center; justify-content: center; gap: 22px;
+  height: 28px; padding: 0 24px; border-radius: 8px;
+  background: #f6f2ea; color: var(--dark); font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.dash .pf-edit:hover { background: #fff; }
+.dash .pf-cancel { color: #d8e7df; font-size: 10px; text-decoration: underline; }
+
+/* Grid */
+.pf-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(16px, 7vw, 80px); align-items: start; }
+.pf-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.pf-card { background: var(--card); border-radius: 14px; padding: 12px 14px 18px; min-width: 0; }
+.pf-card h3 { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; margin-bottom: 8px; color: var(--green); }
+.pf-card h3.center { justify-content: center; margin-bottom: 14px; padding-top: 4px; }
+.pf-ic {
+  width: 18px; height: 18px; border-radius: 4px; flex: none;
+  display: grid; place-items: center; background: #6fa59a; color: #fff;
+}
+.pf-ic.line { background: none; color: var(--green); width: auto; height: auto; }
+
+/* Form */
+.pf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 36px; }
+.pf-one { display: flex; flex-direction: column; gap: 6px; max-width: 276px; }
+.pf-field { display: flex; flex-direction: column; gap: 3px; font-size: 10px; }
+.pf-label { font-size: 9.500px; color: #34495a; }
+.pf-label em { color: #d64545; font-style: normal; font-weight: 700; }
+.pf-box {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  height: 22px; padding: 0 10px;
+  background: #f1ede5; border: 1px solid #ddd8cf; border-radius: 6px;
+  color: var(--green);
+}
+.pf-box:focus-within { border-color: #2a9d88; background: #fff; }
+.pf-box.err { border-color: #d64545; }
+.pf-box input, .pf-box select {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 9.500px; font-weight: 600; color: var(--dark);
+  appearance: none; -webkit-appearance: none;
+}
+.pf-box input:disabled, .pf-box select:disabled { opacity: 1; -webkit-text-fill-color: var(--dark); cursor: default; }
+.pf-box.sel svg:last-child { color: #34495a; pointer-events: none; }
+.pf-err { font-size: 9px; color: #d64545; }
+
+/* Flag (CSS, because Windows doesn't render flag emojis) */
+.pf-flag { width: 14px; height: 10px; flex: none; border-radius: 1px; }
+.pf-flag.fr { background: linear-gradient(90deg, #1f3fa8 33.3%, #fff 33.3% 66.6%, #d8262c 66.6%); box-shadow: 0 0 0 .5px #ccc; }
+
+/* Industrial parameters */
+.pf-ind { padding-bottom: 20px; }
+.pf-ind .pf-field { margin-bottom: 14px; }
+.pf-ind .pf-box { height: 20px; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .pf-grid { grid-template-columns: 1fr; gap: 24px; }
+  .pf-banner { flex-direction: column; align-items: stretch; }
+  .pf-banner-actions { border-left: 0; padding-left: 0; }
+  .pf-banner li { padding: 8px 16px 8px 0; border-right: 0; }
+}
+@media (max-width: 600px) {
+  .pf-two { grid-template-columns: 1fr; }
+  .pf-one { max-width: none; }
+}

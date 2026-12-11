@@ -1,0 +1,22 @@
+:root {
+  --color-navy: #0d2b3e;
+  --color-green: #1b6b5a;
+  --color-green-dark: #165748;
+  --color-green-text: #137a5a;
+  --color-green-title: #0f5a46;
+  --color-text: #1f2f3a;
+  --color-muted: #5b6b76;
+  --color-border: #dbe3e6;
+  --color-input-bg: #f4f6f7;
+  --color-white: #ffffff;
+  --color-sage: #bfd1c4;     /* fond navbar + footer (page d'accueil) */
+  --color-beige: #e8e4d8;    /* fond section « À propos » */
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+  --radius-card: 28px;
+
+  --navbar-height: clamp(44px, 5.5vw, 66px);
+  --font-main: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

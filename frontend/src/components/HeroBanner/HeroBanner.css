@@ -1,0 +1,62 @@
+.hero-banner {
+  display: grid;
+  place-items: center;
+  min-height: clamp(410px, 59vw, 500px);
+  padding: 40px 20px;
+  background:
+    linear-gradient(rgba(13, 43, 62, 0.08), rgba(13, 43, 62, 0.12)),
+    url('../../assets/image 1.png') center 52% / cover no-repeat,
+    linear-gradient(180deg, #6fa8d6 0%, #cfe4ea 50%, #7fae8d 100%);
+}
+.hero-banner__card {
+  width: min(680px, 64vw);
+  padding: 20px 24px 18px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 20px;
+}
+.hero-banner__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4.8vw, 3.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-navy);
+}
+.hero-banner__accent {
+  color: var(--color-green);
+}
+.hero-banner__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(520px, 90%);
+  margin: 12px auto 10px;
+}
+.hero-banner__divider span {
+  flex: 1;
+  height: 2px;
+  background: var(--color-green);
+}
+.hero-banner__subtitle {
+  margin: 0;
+  font-size: clamp(0.75rem, 1.15vw, 0.95rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-navy);
+}
+
+@media (max-width: 600px) {
+  .hero-banner {
+    min-height: 420px;
+  }
+  .hero-banner__card {
+    width: min(100%, 520px);
+  }
+  .hero-banner__card {
+    padding: 28px 18px;
+  }
+}
