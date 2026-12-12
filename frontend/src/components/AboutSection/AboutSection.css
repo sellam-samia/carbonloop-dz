@@ -1,49 +1,80 @@
 .about {
-  padding: clamp(40px, 6vw, 76px) clamp(24px, 7vw, 100px);
+  padding: clamp(30px, 4vw, 48px) clamp(24px, 7vw, 100px) clamp(40px, 6vw, 64px);
   background: var(--color-beige);
   color: var(--color-navy);
+  text-align: center;
 }
 
 .about__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: clamp(28px, 6vw, 84px);
-  max-width: 1440px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
 .about__title {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  margin: 0 0 clamp(12px, 1.6vw, 18px);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 700;
   line-height: 1.25;
+  color: #14472f;
 }
 
-.about__bar {
-  flex: 0 0 5px;
-  align-self: stretch;
-  min-height: 52px;
-  border-radius: 999px;
-  background: var(--color-green);
+.about__brand {
+  color: var(--color-green, #2a8a76);
 }
 
 .about__text {
+  max-width: 1000px;
+  margin: 0 auto;
+  color: var(--color-text, #14323a);
+  font-size: clamp(0.75rem, 1vw, 0.9rem);
+  line-height: 2;
+}
+
+.about__features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin: clamp(24px, 3.5vw, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #1f2a2e;
+}
+
+.about__feature svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 12px;
+}
+
+.about__feature h3 {
+  margin: 0 0 4px;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 600;
+}
+
+.about__feature p {
   margin: 0;
-  color: var(--color-text);
-  font-size: clamp(1rem, 1.3vw, 1.2rem);
-  line-height: 1.8;
+  color: #6b6f6c;
+  font-size: clamp(0.85rem, 1.2vw, 1rem);
 }
 
 @media (max-width: 700px) {
   .about {
-    padding: 40px 24px;
+    padding: 32px 24px 40px;
   }
 
-  .about__inner {
+  .about__text {
+    line-height: 1.7;
+  }
+
+  .about__features {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 28px;
   }
 }

@@ -3,7 +3,7 @@
   --card: #f8f5ef;
   --green: #1d6b4a;
   --dark: #14323a;
-  background: #eee9e2;
+  background: var(--page-bg);
   padding: 36px clamp(16px, 2vw, 28px) 40px clamp(16px, 3.5vw, 57px);
   color: var(--dark);
   min-width: 0;
@@ -11,7 +11,6 @@
 
 /* Title */
 .rs-head { margin-bottom: 8px; }
-.rs-head h1 { font-size: 24px; font-weight: 700; color: #14472f; line-height: 1.2; }
 .rs-head p { margin-top: 10px; font-size: 13px; color: #1d3a45; }
 
 /* Cards */

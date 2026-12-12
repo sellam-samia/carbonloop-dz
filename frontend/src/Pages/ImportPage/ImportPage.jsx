@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (classes .dash, .d-top, .d-side...)
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
-import SidebarToggle from "../../components/SidebarToggle.jsx";
+import DashboardHeader from "../../components/DashboardHeader.jsx";
 import "./ImportPage.css";
 
-const USER = "Imene Yaddaden";
 const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
 const ALLOWED = ["zip", "csv", "xlsx", "xls"];
 
@@ -35,7 +34,7 @@ const Ico = ({ n, size = 18, fill = "none" }) => (
 
 export default function ImportPage({
   lang, onLangChange, sidebarExpanded, onSidebarToggle,
-  onSidebarHoverChange, onSidebarFocusChange, copy,
+  copy,
 }) {
   const shell = copy.shell;
   const t = copy.import;
@@ -76,42 +75,18 @@ export default function ImportPage({
 
   return (
     <div className="dash">
-      <header className="d-top">
-        <div className="d-brand">
-          <SidebarToggle expanded={sidebarExpanded} onToggle={onSidebarToggle} labels={shell} />
-          <a className="d-logo" href="/">
-            <svg viewBox="0 0 36 28" width="34" height="26" aria-hidden="true">
-              <path d="M1 3c10 0 16 6 16 16v7C7 24 1 16 1 3z" fill="#238573" />
-              <path d="M35 3c-10 0-16 6-16 16v7c10-2 16-10 16-23z" fill="#1d4e5a" />
-            </svg>
-            CARBONLOOP <span>DZ</span>
-          </a>
-        </div>
-        <nav className="d-crumb" aria-label={shell.breadcrumb}>
-          <Ico n="home" size={22} /> <span>{shell.company}</span> <i>›</i> <strong>{t.title}</strong>
-        </nav>
-        <div className="d-right">
-          <div className="d-lang">
-            {["en", "fr"].map((code) => (
-              <button key={code} type="button" aria-pressed={lang === code} onClick={() => onLangChange(code)}>
-                {code.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="d-user" aria-label={USER}>
-            <span className="d-avatar"><Ico n="user" size={20} /></span>
-            <span className="d-user-name">{USER}</span>
-            <Ico n="chevron" size={16} />
-          </button>
-        </div>
-      </header>
+      <DashboardHeader
+        lang={lang}
+        onLangChange={onLangChange}
+        sidebarExpanded={sidebarExpanded}
+        onSidebarToggle={onSidebarToggle}
+        labels={shell}
+      />
 
       <div className={`d-body${sidebarExpanded ? " sidebar-expanded" : ""}`}>
         <DashboardSidebar
           active="import"
           labels={shell}
-          onHoverChange={onSidebarHoverChange}
-          onFocusChange={onSidebarFocusChange}
         />
 
         <main className="imp-main">

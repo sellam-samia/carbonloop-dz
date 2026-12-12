@@ -68,8 +68,6 @@ export const dashboardPageTranslations = {
     },
     dashboard: {
       title: 'Tableau de bord',
-      export: 'Exporter le rapport',
-      addData: 'Ajouter des données',
       kpis: [
         { label: 'Émissions totales de CO₂', unit: 'tCO₂e', delta: '↑ 3,7 %' },
         { label: 'Alertes d’émissions', delta: '↑ 1 nouvelle', note: '1 alerte prioritaire' },
@@ -293,8 +291,6 @@ export const dashboardPageTranslations = {
     },
     dashboard: {
       title: 'Dashboard',
-      export: 'Export report',
-      addData: 'Add reporting data',
       kpis: [
         { label: 'Total CO₂ emissions', unit: 'tCO₂e', delta: '↑ 3.7%' },
         { label: 'Emission alerts', delta: '↑ 1 new', note: '1 high-priority alert' },

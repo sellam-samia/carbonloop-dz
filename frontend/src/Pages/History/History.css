@@ -1,6 +1,6 @@
 /* Header/sidebar styles come from DashboardPage.css */
 .hs-main {
-  background: #eee9e2;
+  background: var(--page-bg);
   padding: 34px clamp(16px, 2vw, 30px) 60px 29px;
   color: #14323a;
   min-width: 0;
@@ -8,7 +8,6 @@
 
 /* Title */
 .hs-head { margin-bottom: 36px; }
-.hs-head h1 { font-size: 36px; font-weight: 700; color: #14472f; line-height: 1.2; }
 .hs-head p { margin-top: 20px; font-size: 14px; color: #6b7782; }
 
 /* Card */
@@ -88,7 +87,6 @@
 
 /* Responsive */
 @media (max-width: 800px) {
-  .hs-head h1 { font-size: 28px; }
   .hs-head p { margin-top: 10px; }
   .hs-search, .hs-select { flex: 1 1 100%; }
 }

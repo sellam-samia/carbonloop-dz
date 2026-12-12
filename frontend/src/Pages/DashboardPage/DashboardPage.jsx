@@ -2,6 +2,31 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../services/api";
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
+import DashboardHeader from "../../components/DashboardHeader.jsx";
+
+// Données de démonstration : remplacez-les par vos appels API
+const KPIS = [
+  { icon: "cloud", value: 1575, unit: "tCO₂e" },
+  { icon: "bolt", value: 3 },
+  { icon: "link", value: 57.4, unit: "kg CO₂e / unit" },
+  { icon: "bars", value: 9320, unit: "tCO₂e / year" },
+];
+const EMISSIONS = [172, 166, 176, 180, 180, 182, 179, 173, 177, 176, 176, 195];
+const ENERGY = [
+  { name: "gas", mwh: 30710, pct: 74, color: "#1f7a4f" },
+  { name: "electricity", mwh: 9545, pct: 23, color: "#2aa8a8" },
+  { name: "fuel", mwh: 1245, pct: 3, color: "#f0a63a" },
+];
+const ALERTS = [
+  { color: "#d64545" },
+  { color: "#f0a63a" },
+  { color: "#1f7a4f" },
+];
+const ACTIVITY = [
+  { icon: "doc" },
+  { icon: "bars" },
+  { icon: "bolt" },
+];
 import SidebarToggle from "../../components/SidebarToggle.jsx";
 import "./DashboardPage.css";
 
@@ -14,7 +39,6 @@ const P = {
   bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
   link: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300L12 6.300M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1",
   bars: "M5 20V10M12 20V4M19 20v-7M3 20h18",
-  download: "M12 3v12m0 0-4-4m4 4 4-4M4 20h16",
   plus: "M12 5v14M5 12h14",
   trend: "m3 17 6-6 4 4 8-8M15 7h6v6",
   doc: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6",
@@ -77,7 +101,7 @@ function LineChart({ monthly, label }) {
 
 export default function DashboardPage({
   lang, onLangChange, sidebarExpanded, onSidebarToggle,
-  onSidebarHoverChange, onSidebarFocusChange, copy,
+  copy,
 }) {
   const shell = copy.shell;
   const t = copy.dashboard;
@@ -160,47 +184,23 @@ export default function DashboardPage({
 
   return (
     <div className="dash">
-      <header className="d-top">
-        <div className="d-brand">
-          <SidebarToggle expanded={sidebarExpanded} onToggle={onSidebarToggle} labels={shell} />
-          <a className="d-logo" href="/">
-            <svg viewBox="0 0 36 28" width="34" height="26" aria-hidden="true">
-              <path d="M1 3c10 0 16 6 16 16v7C7 24 1 16 1 3z" fill="#238573" />
-              <path d="M35 3c-10 0-16 6-16 16v7c10-2 16-10 16-23z" fill="#1d4e5a" />
-            </svg>
-            CARBONLOOP <span>DZ</span>
-          </a>
-        </div>
-        <nav className="d-crumb" aria-label={shell.breadcrumb}>
-          <Ico n="home" size={22} /> <span>{shell.company}</span> <i>›</i> <strong>{shell.plantProfile}</strong>
-        </nav>
-        <div className="d-right">
-          <div className="d-lang">
-            {["en", "fr"].map((code) => (
-              <button key={code} type="button" aria-pressed={lang === code} onClick={() => onLangChange(code)}>{code.toUpperCase()}</button>
-            ))}
-          </div>
-          <button type="button" className="d-user" aria-label={company?.name || (lang === "fr" ? "Mon compte" : "My account")}>
-            <span className="d-avatar"><Ico n="user" size={20} /></span><span className="d-user-name">{company?.name || "My account"}</span><Ico n="chevron" size={16} />
-          </button>
-        </div>
-      </header>
+      <DashboardHeader
+        lang={lang}
+        onLangChange={onLangChange}
+        sidebarExpanded={sidebarExpanded}
+        onSidebarToggle={onSidebarToggle}
+        labels={shell}
+      />
 
       <div className={`d-body${sidebarExpanded ? " sidebar-expanded" : ""}`}>
         <DashboardSidebar
           active="dashboard"
           labels={shell}
-          onHoverChange={onSidebarHoverChange}
-          onFocusChange={onSidebarFocusChange}
         />
 
         <main className="d-main">
           <div className="d-title">
             <h1>{t.title}</h1>
-            <div>
-              <button type="button" className="d-btn"><Ico n="download" size={14} />{t.export}</button>
-              <Link to="/import" className="d-btn primary"><Ico n="plus" size={14} />{t.addData}</Link>
-            </div>
           </div>
 
           {loading && <p className="dashboard-state" role="status">{metricCopy.loading}</p>}

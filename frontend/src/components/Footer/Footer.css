@@ -10,15 +10,8 @@
   min-height: 76px;
   padding: 8px 10px;
 }
-.footer .logo--lg {
-  gap: 8px;
-}
-.footer .logo--lg svg {
-  width: 40px;
-  height: 40px;
-}
-.footer .logo--lg .logo__text {
-  font-size: clamp(1rem, 3vw, 1.5rem);
+.footer .logo--lg .logo__image {
+  width: clamp(180px, 30vw, 234px);
 }
 .footer__block {
   display: flex;
@@ -83,14 +76,14 @@
     flex-wrap: wrap;
     padding: 12px 16px;
   }
+  .footer .logo--lg .logo__image {
+    width: min(190px, 55vw);
+  }
   .footer__block {
     padding: 0 12px;
   }
 }
 @media (min-width: 701px) and (max-width: 820px) {
-  .footer .logo--lg .logo__text {
-    font-size: 1.25rem;
-  }
   .footer__block {
     padding: 0 8px;
   }
