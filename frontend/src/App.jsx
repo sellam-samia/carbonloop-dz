@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ScrollToHash from './components/ScrollToHash/ScrollToHash';
 import HomePage from './Pages/HomePage/HomePage';
@@ -13,7 +13,30 @@ import SimulatorPage from './Pages/SimulatorPage/SimulatorPage';
 import ReportPage from './Pages/Report/Report';
 import { dashboardPageTranslations } from './i18n/dashboardPages';
 import { translations } from './i18n/translations';
+import { apiRequest, getAuthToken } from './services/api';
 import './App.css';
+
+function ProtectedRoute({ children }) {
+  const [status, setStatus] = useState('loading');
+
+  useEffect(() => {
+    let active = true;
+    if (!getAuthToken()) {
+      setStatus('unauthenticated');
+      return () => { active = false; };
+    }
+
+    apiRequest('/auth/me')
+      .then(() => active && setStatus('authenticated'))
+      .catch(() => active && setStatus('unauthenticated'));
+
+    return () => { active = false; };
+  }, []);
+
+  if (status === 'loading') return null;
+  if (status === 'unauthenticated') return <Navigate to="/connexion" replace />;
+  return children;
+}
 
 export default function App() {
   const [lang, setLangState] = useState(
@@ -40,13 +63,13 @@ export default function App() {
         <Route path="/" element={<HomePage {...shared} />} />
         <Route path="/connexion" element={<LoginPage {...shared} />} />
         <Route path="/inscription" element={<SignUpPage {...shared} />} />
-        <Route path="/dashboard" element={<DashboardPage {...dashboardShared} />} />
-        <Route path="/import" element={<ImportPage {...dashboardShared} />} />
-        <Route path="/profile" element={<ProfilePage {...dashboardShared} />} />
-        <Route path="/history" element={<HistoryPage {...dashboardShared} />} />
-        <Route path="/results" element={<ResultsPage {...dashboardShared} />} />
-        <Route path="/simulator" element={<SimulatorPage {...dashboardShared} />} />
-        <Route path="/report" element={<ReportPage {...dashboardShared} />} />
+        <Route path="/dashboard" element={<ProtectedRoute><DashboardPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/import" element={<ProtectedRoute><ImportPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><ProfilePage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><HistoryPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/results" element={<ProtectedRoute><ResultsPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/simulator" element={<ProtectedRoute><SimulatorPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/report" element={<ProtectedRoute><ReportPage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

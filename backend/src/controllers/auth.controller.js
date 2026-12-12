@@ -12,3 +12,7 @@ exports.login = asyncHandler(async (req, res) => {
 exports.me = (req, res) => {
   res.json(req.company);
 };
+
+exports.logout = (req, res) => {
+  res.status(204).send();
+};

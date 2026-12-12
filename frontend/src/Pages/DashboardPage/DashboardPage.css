@@ -38,6 +38,12 @@
 .dash .d-link { display: flex; align-items: center; justify-content: center; gap: 0; padding: 16px 0; margin-bottom: 4px; font-size: 0; }
 .d-body.sidebar-expanded .d-link { justify-content: flex-start; gap: 16px; padding: 12px 14px; font-size: 13.500px; }
 .d-link.on { background: rgba(255,255,255,.35); font-weight: 600; }
+.dash .d-logout {
+  width: 100%; margin: 8px 0 4px; color: #7a2e2e;
+  border-top: 1px solid rgba(15,44,63,.12); border-bottom: 1px solid rgba(15,44,63,.12);
+  background: rgba(255,255,255,.18);
+}
+.dash .d-logout:hover { background: rgba(255,255,255,.65); }
 .d-main { padding: 51px clamp(16px, 5.5vw, 74px) 20px clamp(16px, 5.500vw, 62px); }
 
 .d-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 6px; }

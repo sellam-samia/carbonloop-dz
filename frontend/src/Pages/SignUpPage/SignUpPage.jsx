@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import Button from '../../components/Button/Button';
 import Navbar from '../../components/Navbar/Navbar';
-import { apiRequest } from '../../services/api';
+import { apiRequest, clearAuthToken } from '../../services/api';
 import '../LoginPage/LoginPage.css';
 import './SignUpPage.css';
 
@@ -147,6 +147,8 @@ export default function SignUpPage({ t, lang, onLangChange }) {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+
+      clearAuthToken();
 
       setStatus({ type: 'ok', msg: copy.success });
       form.reset();
