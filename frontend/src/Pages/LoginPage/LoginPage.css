@@ -16,16 +16,6 @@
   background: #bdcec0;
   box-shadow: none;
 }
-.login-page .navbar .logo {
-  gap: 8px;
-}
-.login-page .navbar .logo--md svg {
-  width: 34px;
-  height: 34px;
-}
-.login-page .navbar .logo--md .logo__text {
-  font-size: 1.15rem;
-}
 .login-page .navbar__links {
   gap: 32px;
   font-size: 0.875rem;
@@ -201,9 +191,6 @@
     gap: 8px;
     padding: 10px 12px;
   }
-  .login-page .navbar .logo--md .logo__text {
-    font-size: 0.85rem;
-  }
   .login-page .navbar__actions {
     gap: 6px;
   }
@@ -221,12 +208,8 @@
   }
 }
 @media (max-width: 420px) {
-  .login-page .navbar .logo--md svg {
-    width: 28px;
-    height: 28px;
-  }
-  .login-page .navbar .logo--md .logo__text {
-    font-size: 0.72rem;
+  .login-page .navbar .logo--md .logo__image {
+    width: 100px;
   }
   .login-page .navbar__actions .btn--primary {
     display: none;

@@ -1,17 +1,15 @@
 /* Les styles du header/sidebar viennent de DashboardPage.css */
 .imp-main {
   --card: #faf8f3;
-  --beige: #eee9e2;
   --green: #1d6b4a;
   --dark: #14323a;
-  background: var(--beige);
+  background: var(--page-bg);
   padding: 44px clamp(16px, 2vw, 22px) 24px;
   color: var(--dark);
 }
 
 /* Titre */
-.imp-head { padding-left: 104px; margin-bottom: 18px; }
-.imp-head h1 { font-size: 28px; font-weight: 700; color: var(--dark); }
+.imp-head { margin-bottom: 18px; text-align: left; }
 .imp-head p {
   margin-top: 6px; padding-bottom: 12px;
   font-size: 14.5px; color: #34495a;
@@ -120,5 +118,4 @@
 /* Responsive */
 @media (max-width: 900px) {
   .imp-grid { grid-template-columns: 1fr; }
-  .imp-head { padding-left: 0; }
 }

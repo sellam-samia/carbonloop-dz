@@ -2,7 +2,7 @@
 .rp-main {
   --green: #2a6b5e;
   --dark: #14323a;
-  background: #eee9e2;
+  background: var(--page-bg);
   padding: 44px clamp(16px, 2.2vw, 26px) 40px clamp(16px, 2.2vw, 26px);
   color: var(--dark);
   min-width: 0;
@@ -10,7 +10,6 @@
 
 /* Title */
 .rp-head { margin-bottom: 28px; }
-.rp-head h1 { font-size: 28px; font-weight: 700; color: #14323a; line-height: 1.2; }
 .rp-head p {
   margin-top: 4px; padding-bottom: 4px;
   font-size: 14px; color: #1d3a45;
@@ -61,7 +60,6 @@
 
 /* Responsive */
 @media (max-width: 600px) {
-  .rp-head h1 { font-size: 24px; }
   .dash .rp-tabs a { min-width: 0; flex: 1; padding: 0 12px; }
   .rp-body { padding: 16px; }
   .rp-actions { padding: 12px 16px; }

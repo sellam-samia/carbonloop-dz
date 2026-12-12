@@ -1,32 +1,13 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   white-space: nowrap;
 }
-.logo__text {
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--color-navy);
+.logo__image {
+  display: block;
+  width: 150px;
+  height: auto;
 }
-.logo__accent {
-  color: var(--color-green);
-}
-.logo--md .logo__text {
-  font-size: 1.45rem;
-}
-.logo--lg {
-  gap: 14px;
-}
-.logo--lg .logo__text {
-  font-size: 2rem;
-}
-
-@media (max-width: 600px) {
-  .logo--md .logo__text {
-    font-size: 1.1rem;
-  }
-  .logo--lg .logo__text {
-    font-size: 1.5rem;
-  }
+.logo--lg .logo__image {
+  width: 234px;
 }

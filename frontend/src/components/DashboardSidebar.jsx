@@ -14,26 +14,16 @@ const LINKS = [
 
 function NavIcon({ name }) {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
     </svg>
   );
 }
 
-export default function DashboardSidebar({ active, labels, onHoverChange, onFocusChange }) {
+export default function DashboardSidebar({ active, labels }) {
   return (
-    <aside
-      id="dashboard-sidebar"
-      className="d-side"
-      onMouseEnter={() => onHoverChange(true)}
-      onMouseLeave={() => onHoverChange(false)}
-      onFocus={() => onFocusChange(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) onFocusChange(false);
-      }}
-    >
-      <p className="d-group">{labels.homeGroup}</p>
+    <aside id="dashboard-sidebar" className="d-side">
       {LINKS.slice(0, 2).map((link) => (
         <a
           key={link.key}
@@ -44,7 +34,6 @@ export default function DashboardSidebar({ active, labels, onHoverChange, onFocu
           <NavIcon name={link.icon} />{labels[link.key]}
         </a>
       ))}
-      <p className="d-group">{labels.dataGroup}</p>
       {LINKS.slice(2).map((link) => (
         <a
           key={link.key}
