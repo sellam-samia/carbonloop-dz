@@ -1,1 +1,5 @@
 node_modules
+/analytics/venv/
+/analytics/.env
+/analytics/training/data/raw/
+__pycache__/
