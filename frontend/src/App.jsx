@@ -9,6 +9,7 @@ import ImportPage from './Pages/ImportPage/ImportPage';
 import ProfilePage from './Pages/ProfilePage/ProfilePage';
 import HistoryPage from './Pages/History/History';
 import ResultsPage from './Pages/Results/Results';
+import CementResultsPage from './Pages/Results/CementResults';
 import SimulatorPage from './Pages/SimulatorPage/SimulatorPage';
 import ReportPage from './Pages/Report/Report';
 import { dashboardPageTranslations } from './i18n/dashboardPages';
@@ -67,6 +68,7 @@ export default function App() {
         <Route path="/import" element={<ProtectedRoute><ImportPage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><HistoryPage {...dashboardShared} /></ProtectedRoute>} />
+        <Route path="/results/cement/:analysisId" element={<ProtectedRoute><CementResultsPage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="/results" element={<ProtectedRoute><ResultsPage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="/simulator" element={<ProtectedRoute><SimulatorPage {...dashboardShared} /></ProtectedRoute>} />
         <Route path="/report" element={<ProtectedRoute><ReportPage {...dashboardShared} /></ProtectedRoute>} />

@@ -77,7 +77,7 @@ if (require.main === module) {
   initDb()
     .then(() => pool.end())
     .catch((err) => {
-      console.error('Database initialization failed:', err.message);
+      console.error('Database initialization failed:', err);
       process.exit(1);
     });
 }

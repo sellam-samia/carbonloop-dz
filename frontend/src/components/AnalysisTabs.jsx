@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./AnalysisTabs.css";
 
 const TABS = [
@@ -6,18 +7,22 @@ const TABS = [
   { key: "report", href: "/report" },
 ];
 
-export default function AnalysisTabs({ active, labels }) {
+export default function AnalysisTabs({ active, labels, analysisId }) {
   return (
     <nav className="at-tabs" aria-label={labels.ariaLabel}>
       {TABS.map((tab) => (
-        <a
+        <Link
           key={tab.href}
-          href={tab.href}
-          className={tab.href === active ? "on" : ""}
-          aria-current={tab.href === active ? "page" : undefined}
+          to={analysisId
+            ? tab.key === "results"
+              ? `/results/cement/${encodeURIComponent(analysisId)}`
+              : `${tab.href}?analysisId=${encodeURIComponent(analysisId)}`
+            : tab.href}
+          className={tab.key === active ? "on" : ""}
+          aria-current={tab.key === active ? "page" : undefined}
         >
           {labels[tab.key]}
-        </a>
+        </Link>
       ))}
     </nav>
   );

@@ -1,24 +1,10 @@
-import { useMemo, useState } from "react";
-import "../DashboardPage/DashboardPage.css"; // header + sidebar (.dash, .d-top, .d-side...)
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { listCementAnalyses } from "../../services/cementAnalysisHistory";
+import "../DashboardPage/DashboardPage.css";
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
 import DashboardHeader from "../../components/DashboardHeader.jsx";
 import "./History.css";
-
-// Demo data: replace with your API call (GET /api/history)
-const ROWS = [
-  { id: 1, month: 12, year: 2026, emissions: 89400, energy: 8980, anomalies: 3 },
-  { id: 2, month: 11, year: 2026, emissions: 87600, energy: 8740, anomalies: 1 },
-  { id: 3, month: 10, year: 2026, emissions: 90200, energy: 9020, anomalies: 5 },
-  { id: 4, month: 9, year: 2026, emissions: 88900, energy: 8890, anomalies: 2 },
-  { id: 5, month: 8, year: 2026, emissions: 84300, energy: 8430, anomalies: 6 },
-  { id: 6, month: 7, year: 2026, emissions: 81800, energy: 8180, anomalies: 7 },
-  { id: 7, month: 6, year: 2026, emissions: 85100, energy: 8510, anomalies: 9 },
-  { id: 8, month: 5, year: 2026, emissions: 87300, energy: 8730, anomalies: 4 },
-  { id: 9, month: 4, year: 2026, emissions: 86200, energy: 8620, anomalies: 8 },
-  { id: 10, month: 3, year: 2026, emissions: 84600, energy: 8460, anomalies: 9 },
-  { id: 11, month: 2, year: 2026, emissions: 79100, energy: 7910, anomalies: 4 },
-  { id: 12, month: 1, year: 2026, emissions: 82400, energy: 8240, anomalies: 5 },
-];
 
 const P = {
   home: "M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6",
@@ -39,33 +25,53 @@ const Ico = ({ n, size = 18 }) => (
   </svg>
 );
 
+function formatNumber(value, locale) {
+  return Number(value).toLocaleString(locale, { maximumFractionDigits: 1 });
+}
+
 export default function HistoryPage({
-  lang, onLangChange, sidebarExpanded, onSidebarToggle,
-  copy,
+  lang, onLangChange, sidebarExpanded, onSidebarToggle, copy,
 }) {
   const shell = copy.shell;
   const t = copy.history;
+  const locale = lang === "fr" ? "fr-FR" : "en-US";
+  const [analyses, setAnalyses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [year, setYear] = useState("all");
-  const [notice, setNotice] = useState("");
-  const locale = lang === "fr" ? "fr-FR" : "en-US";
 
-  const years = useMemo(
-    () => [...new Set(ROWS.map((row) => row.year))].sort((a, b) => b - a),
-    []
-  );
+  useEffect(() => {
+    let active = true;
+    listCementAnalyses()
+      .then((records) => {
+        if (active) setAnalyses(records);
+      })
+      .catch(() => {
+        if (active) setError(t.loadFailed);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [t.loadFailed]);
+
+  const years = useMemo(() => [...new Set(analyses.map(
+    (analysis) => new Date(analysis.createdAt).getFullYear()
+  ))].sort((a, b) => b - a), [analyses]);
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const dateFormatter = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-    return ROWS.filter((row) => {
-      const date = dateFormatter.format(new Date(row.year, row.month - 1, 1));
-      return (year === "all" || String(row.year) === year) && (!q || date.toLowerCase().includes(q));
-    }).map((row) => ({
-      ...row,
-      date: dateFormatter.format(new Date(row.year, row.month - 1, 1)),
+    const search = query.trim().toLowerCase();
+    const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+    return analyses.filter((analysis) => {
+      const date = new Date(analysis.createdAt);
+      const matchesYear = year === "all" || String(date.getFullYear()) === year;
+      return matchesYear && (!search || analysis.filename.toLowerCase().includes(search));
+    }).map((analysis) => ({
+      ...analysis,
+      date: formatter.format(new Date(analysis.createdAt)),
     }));
-  }, [locale, query, year]);
+  }, [analyses, locale, query, year]);
 
   return (
     <div className="dash">
@@ -76,19 +82,13 @@ export default function HistoryPage({
         onSidebarToggle={onSidebarToggle}
         labels={shell}
       />
-
       <div className={`d-body${sidebarExpanded ? " sidebar-expanded" : ""}`}>
-        <DashboardSidebar
-          active="history"
-          labels={shell}
-        />
-
+        <DashboardSidebar active="history" labels={shell} />
         <main className="hs-main">
           <div className="hs-head">
             <h1>{t.title}</h1>
             <p>{t.description}</p>
           </div>
-
           <section className="hs-card">
             <div className="hs-toolbar">
               <div className="hs-tools">
@@ -98,54 +98,46 @@ export default function HistoryPage({
                     type="search"
                     placeholder={t.search}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(event) => setQuery(event.target.value)}
                     aria-label={t.searchLabel}
                   />
                 </label>
-
                 <label className="hs-select">
                   <Ico n="calendar" size={16} />
-                  <select value={year} onChange={(e) => setYear(e.target.value)} aria-label={t.yearLabel}>
+                  <select value={year} onChange={(event) => setYear(event.target.value)} aria-label={t.yearLabel}>
                     <option value="all">{t.allYears}</option>
-                    {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                    {years.map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                   <Ico n="chevron" size={14} />
                 </label>
               </div>
-
-              <a className="hs-import" href="/import">
+              <Link className="hs-import" to="/import">
                 <Ico n="share" size={16} />{t.import}
-              </a>
+              </Link>
             </div>
-
             <div className="hs-scroll">
               <table className="hs-table">
-                <thead>
-                  <tr>
-                    {t.columns.map((column) => <th key={column}>{column}</th>)}
-                  </tr>
-                </thead>
+                <thead><tr>{t.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
                 <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id}>
-                      <td className="strong">{r.date}</td>
-                      <td>{r.emissions.toLocaleString(locale)} tCO₂e</td>
-                      <td>{r.energy.toLocaleString(locale)} MWh</td>
-                      <td>{r.anomalies.toLocaleString(locale)}</td>
+                  {rows.map((row) => (
+                    <tr key={row.id}>
+                      <td className="strong">{row.date}</td>
+                      <td>{row.filename}</td>
+                      <td>{Number(row.monthsCount).toLocaleString(locale)}</td>
+                      <td>{formatNumber(row.result.latest_month_co2.total, locale)} tCO₂e</td>
+                      <td>{row.result.alerts.length.toLocaleString(locale)}</td>
                       <td className="acts">
-                        <button type="button" onClick={() => setNotice("details")}>{t.details}</button>
-                        {" - "}
-                        <button type="button" onClick={() => setNotice("report")}>{t.report}</button>
+                        <Link to={`/results/cement/${row.id}`}>{t.details}</Link>
                       </td>
                     </tr>
                   ))}
-                  {rows.length === 0 && (
-                    <tr><td colSpan="5" className="empty">{t.empty}</td></tr>
+                  {!loading && rows.length === 0 && (
+                    <tr><td colSpan="6" className="empty">{error || t.empty}</td></tr>
                   )}
+                  {loading && <tr><td colSpan="6" className="empty">{t.loading}</td></tr>}
                 </tbody>
               </table>
             </div>
-            {notice && <p className="hs-notice" role="status">{t.notices[notice]}</p>}
           </section>
         </main>
       </div>
