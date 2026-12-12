@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Mail, Lock, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import InputField from '../InputField/InputField';
 import Button from '../Button/Button';
 import './LoginCard.css';
 
-export default function LoginCard({ t, onSubmit }) {
+export default function LoginCard({ t, onSubmit, error, loading }) {
   const [form, setForm] = useState({ email: '', password: '', remember: false });
 
   const handleChange = (e) => {
@@ -14,7 +15,7 @@ export default function LoginCard({ t, onSubmit }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit?.(form); // TODO: appeler l'API /auth/login
+    onSubmit?.(form);
   };
 
   return (
@@ -61,8 +62,10 @@ export default function LoginCard({ t, onSubmit }) {
           </a>
         </div>
 
-        <Button type="submit" size="lg" fullWidth>
-          {t.login.submit}
+        {error && <p className="login-card__error" role="alert">{error}</p>}
+
+        <Button type="submit" size="lg" fullWidth disabled={loading}>
+          {loading ? t.login.submitting : t.login.submit}
           <ArrowRight size={22} />
         </Button>
       </form>
@@ -73,9 +76,9 @@ export default function LoginCard({ t, onSubmit }) {
 
       <p className="login-card__signup">
         {t.login.noAccount}{' '}
-        <a href="#signup" className="login-card__link">
+        <Link to="/inscription" className="login-card__link">
           {t.login.signup}
-        </a>
+        </Link>
       </p>
     </section>
   );

@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import Button from '../../components/Button/Button';
 import Navbar from '../../components/Navbar/Navbar';
+import { apiRequest } from '../../services/api';
 import '../LoginPage/LoginPage.css';
 import './SignUpPage.css';
-
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 const FALLBACK_SECTORS = [
   { id: 1, name: 'Ciment' },
@@ -85,13 +84,7 @@ export default function SignUpPage({ t, lang, onLangChange }) {
   useEffect(() => {
     let active = true;
 
-    fetch(`${API}/api/sectors`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to load sectors');
-        }
-        return response.json();
-      })
+    apiRequest('/sectors')
       .then((data) => {
         if (!Array.isArray(data)) {
           throw new Error('Invalid sectors response');
@@ -150,16 +143,10 @@ export default function SignUpPage({ t, lang, onLangChange }) {
     setStatus({ type: '', msg: '' });
 
     try {
-      const response = await fetch(`${API}/api/auth/register`, {
+      await apiRequest('/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const body = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(body?.message || copy.requestFailed);
-      }
 
       setStatus({ type: 'ok', msg: copy.success });
       form.reset();

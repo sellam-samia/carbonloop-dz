@@ -31,6 +31,8 @@ export const translations = {
       signup: 'Créer un compte',
       showPassword: 'Afficher le mot de passe',
       hidePassword: 'Masquer le mot de passe',
+      requestFailed: 'Impossible de se connecter. Réessayez.',
+      submitting: 'Connexion…',
     },
     register: {
       title: 'Créez votre compte',
@@ -85,6 +87,8 @@ export const translations = {
       signup: 'Create an account',
       showPassword: 'Show password',
       hidePassword: 'Hide password',
+      requestFailed: 'Unable to log in. Please try again.',
+      submitting: 'Logging in…',
     },
     register: {
       title: 'Create your account',
