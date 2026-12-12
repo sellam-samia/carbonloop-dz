@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (.dash, .d-top, .d-side...)
 import AnalysisTabs from "../../components/AnalysisTabs.jsx";
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
@@ -44,6 +45,8 @@ export default function ReportPage({
 }) {
   const shell = copy.shell;
   const t = copy.report;
+  const [searchParams] = useSearchParams();
+  const analysisId = searchParams.get("analysisId");
 
   const downloadPdf = async () => {
     // TODO: connect the backend
@@ -98,7 +101,7 @@ export default function ReportPage({
             <p>{t.description}</p>
           </div>
 
-          <AnalysisTabs active="/report" labels={copy.analysisTabs} />
+          <AnalysisTabs active="report" analysisId={analysisId} labels={copy.analysisTabs} />
 
           <section className="rp-card">
             <div className="rp-body">

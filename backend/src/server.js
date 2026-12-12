@@ -9,7 +9,7 @@ async function start() {
       console.log(`CARBONLOOP DZ API running on http://localhost:${port}`);
     });
   } catch (err) {
-    console.error('Cannot start the server:', err.message);
+    console.error('Cannot start the server:', err);
     process.exit(1);
   }
 }

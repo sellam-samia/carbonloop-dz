@@ -75,7 +75,6 @@ const TABLES = [
     analysis_id INT NOT NULL,
     month DATE NOT NULL,
     source ENUM('GAS','ELECTRICITY') NOT NULL,
-    source ENUM('GAS','ELECTRICITY') 
     expected DECIMAL(18,2) NOT NULL,
     actual DECIMAL(18,2) NOT NULL,
     excess_pct DECIMAL(8,2) NOT NULL,

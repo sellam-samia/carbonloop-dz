@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import AnalysisTabs from "../../components/AnalysisTabs.jsx";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (.dash, .d-top, .d-side...)
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
@@ -65,6 +66,8 @@ export default function SimulatorPage({
 }) {
   const shell = copy.shell;
   const t = copy.simulator;
+  const [searchParams] = useSearchParams();
+  const analysisId = searchParams.get("analysisId");
   const locale = lang === "fr" ? "fr-FR" : "en-US";
   const formatNumber = (value, fractionDigits = 0) =>
     value.toLocaleString(locale, { maximumFractionDigits: fractionDigits });
@@ -107,7 +110,7 @@ export default function SimulatorPage({
             <p>{t.description}</p>
           </div>
 
-          <AnalysisTabs active="/simulator" labels={copy.analysisTabs} />
+          <AnalysisTabs active="simulator" analysisId={analysisId} labels={copy.analysisTabs} />
 
           <div className="sm-grid">
             {/* Actions */}

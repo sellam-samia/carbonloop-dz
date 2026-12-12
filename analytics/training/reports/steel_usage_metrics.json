@@ -1,0 +1,38 @@
+{
+  "created_at_utc": "2026-12-11T22:50:54.923662+00:00",
+  "dataset": "Steel_industry_data.csv",
+  "rows": 35040,
+  "target": "Usage_kWh",
+  "features": [
+    "Lagging_Current_Reactive.Power_kVarh",
+    "Leading_Current_Reactive_Power_kVarh",
+    "CO2(tCO2)",
+    "Lagging_Current_Power_Factor",
+    "Leading_Current_Power_Factor",
+    "NSM",
+    "WeekStatus",
+    "Day_of_week",
+    "Load_Type"
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "strategy": "random"
+  },
+  "test_metrics": {
+    "r2": 0.9985426223363307,
+    "mae_kwh_per_15min": 0.4619204026567041,
+    "rmse_kwh_per_15min": 1.287102849389072
+  },
+  "cross_validation_train": {
+    "folds": 5,
+    "r2_mean": 0.9981293676686105,
+    "mse_mean": 2.0856815040543735
+  },
+  "runtime": {
+    "python": "3.14.7",
+    "scikit_learn": "1.9.1"
+  },
+  "model_file": "models/steel_usage_model.pkl",
+  "validation_note": "Check whether CO2(tCO2) is derived from Usage_kWh and evaluate a chronological holdout before relying on future-period performance."
+}

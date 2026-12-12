@@ -1,21 +1,23 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiRequest } from "../../services/api";
+import { analyzeCementCsv } from "../../services/cementAnalytics";
+import { saveCementAnalysis } from "../../services/cementAnalysisHistory";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (classes .dash, .d-top, .d-side...)
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
 import DashboardHeader from "../../components/DashboardHeader.jsx";
 import "./ImportPage.css";
 
-const MAX_SIZE = 2 * 1024 * 1024;
+const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
 const ALLOWED = ["csv"];
 
-const SAMPLE_CSV =
-  "month,production_t,clinker_t,gas_m3,electricity_kwh,diesel_l\n" +
-  Array.from({ length: 25 }, (_, i) => {
-    const date = new Date(2024, i, 1);
-    const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    return `${month},1000,700,8000,12000,500`;
-  }).join('\n');
+const CEMENT_COLUMNS = "month,production_t,clinker_t,gas_m3,electricity_kwh,diesel_l";
+const SAMPLE_CSV = `${CEMENT_COLUMNS}\n${Array.from({ length: 25 }, (_, index) => {
+  const date = new Date(Date.UTC(2024, index, 1));
+  const month = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  const production = 70000 + ((index * 1739) % 12000);
+  const gas = index === 24 ? production * 90 : production * 70 + (index % 3) * 3000;
+  return `${month},${production},${Math.round(production * 0.78)},${gas},${production * 105},${Math.round(production * 0.7)}`;
+}).join("\n")}\n`;
 
 const P = {
   home: "M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6",
@@ -46,7 +48,8 @@ export default function ImportPage({
   const t = copy.import;
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
-  const [status, setStatus] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
@@ -63,7 +66,7 @@ export default function ImportPage({
     if (!f) return;
     const err = validate(f);
     setError(err);
-    setStatus(false);
+    setRequestError("");
     setFile(err ? null : f);
   };
 
@@ -74,31 +77,27 @@ export default function ImportPage({
   };
 
   const useSample = () =>
-    pickFile(new File([SAMPLE_CSV], "exemple_donnees.csv", { type: "text/csv" }));
+    pickFile(new File([SAMPLE_CSV], "exemple_ciment.csv", { type: "text/csv" }));
 
   const analyze = async () => {
-    if (!file || loading) return;
-
-    setError("");
-    setLoading(true);
-    setStatus(false);
-
+    if (!file || submitting) return;
+    setSubmitting(true);
+    setRequestError("");
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const uploaded = await apiRequest("/imports", {
-        method: "POST",
-        body: formData,
+      const result = await analyzeCementCsv(file, lang === "fr" ? "French" : "English");
+      const monthsCount = Math.max(0, (await file.text()).trim().split(/\r?\n/).length - 1);
+      const analysisId = await saveCementAnalysis({
+        filename: file.name,
+        monthsCount,
+        result,
       });
-
-      await apiRequest(`/imports/${uploaded.id}/analyze`, { method: "POST" });
-      navigate("/results");
-    } catch (requestError) {
-      setStatus(true);
-      setError(requestError instanceof Error ? requestError.message : "Upload failed");
+      navigate(`/results/cement/${analysisId}`);
+    } catch (analysisError) {
+      setRequestError(
+        analysisError instanceof Error ? analysisError.message : t.requestFailed
+      );
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -155,7 +154,12 @@ export default function ImportPage({
                       <span>{(file.size / 1024).toFixed(1)} {t.fileSizeUnit}</span>
                     </div>
                     <button type="button" aria-label={t.removeFile}
-                      onClick={() => { setFile(null); inputRef.current.value = ""; }}>
+                      onClick={() => {
+                        setFile(null);
+                        setError("");
+                        setRequestError("");
+                        inputRef.current.value = "";
+                      }}>
                       <Ico n="close" size={16} />
                     </button>
                   </div>
@@ -173,7 +177,8 @@ export default function ImportPage({
                 )}
               </div>
 
-              {error && <p className="imp-error" role="alert">{typeof error === "string" && t.errors?.[error] ? t.errors[error] : error}</p>}
+              {error && <p className="imp-error" role="alert">{t.errors[error]}</p>}
+              {requestError && <p className="imp-error" role="alert">{requestError}</p>}
 
               <button type="button" className="imp-outline" onClick={useSample}>
                 <Ico n="folder" size={16} fill="currentColor" />
@@ -205,9 +210,9 @@ export default function ImportPage({
           <section className="imp-card imp-run">
             <h2><span className="imp-num">3</span>{t.analyzeTitle}</h2>
             <p>{t.analyzeDescription}</p>
-            <button type="button" className="imp-analyze" disabled={!file || loading} onClick={analyze}>
+            <button type="button" className="imp-analyze" disabled={!file || submitting} onClick={analyze}>
               <Ico n="play" size={14} fill="currentColor" />
-              {loading ? (lang === "fr" ? "Téléversement…" : "Uploading…") : t.analyze}
+              {submitting ? t.processing : t.analyze}
             </button>
           </section>
 
