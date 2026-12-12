@@ -18,6 +18,7 @@ async function createDatabaseIfMissing() {
     port: db.port,
     user: db.user,
     password: db.password,
+    allowPublicKeyRetrieval: true,
   });
 
   try {
