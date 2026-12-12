@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import Button from '../../components/Button/Button';
 import Navbar from '../../components/Navbar/Navbar';
-import { apiRequest, clearAuthToken } from '../../services/api';
+import { apiRequest, saveAuthToken } from '../../services/api';
 import '../LoginPage/LoginPage.css';
 import './SignUpPage.css';
 
@@ -79,6 +79,7 @@ export default function SignUpPage({ t, lang, onLangChange }) {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState({ type: '', msg: '' });
   const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
   const copy = t.register;
 
   useEffect(() => {
@@ -143,16 +144,15 @@ export default function SignUpPage({ t, lang, onLangChange }) {
     setStatus({ type: '', msg: '' });
 
     try {
-      await apiRequest('/auth/register', {
+      const { token } = await apiRequest('/auth/register', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-
-      clearAuthToken();
-
-      setStatus({ type: 'ok', msg: copy.success });
-      form.reset();
-      setVisible(false);
+      if (typeof token !== 'string' || !token) {
+        throw new Error(copy.requestFailed);
+      }
+      saveAuthToken(token);
+      navigate('/dashboard', { replace: true });
     } catch (error) {
       setStatus({
         type: 'error',

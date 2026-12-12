@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Calculator, Coins, FileText, Leaf, Play, Zap } from "lucide-react";
 import { getCementAnalysis } from "../../services/cementAnalysisHistory";
 import AnalysisTabs from "../../components/AnalysisTabs.jsx";
 import "../DashboardPage/DashboardPage.css";
@@ -170,6 +171,57 @@ export default function CementResultsPage({
                   </div>
                 )}
               </section>
+              <section className="cr-card cr-heat">
+                <h2><span className="cr-heat-mark"><Leaf size={16} /></span>4. {t.wasteHeatTitle}</h2>
+                {analysis.wasteHeat ? (
+                  <div className="cr-heat-grid">
+                    <article className="cr-heat-tile">
+                      <Zap size={18} aria-hidden="true" />
+                      <div>
+                        <span>{t.wasteHeat.electricity}</span>
+                        <strong>{formatNumber(analysis.wasteHeat.electricity_gwh_year, locale)} GWh{t.perYear}</strong>
+                        <small>{formatNumber(analysis.wasteHeat.power_mw, locale)} MW</small>
+                      </div>
+                    </article>
+                    <article className="cr-heat-tile">
+                      <Leaf size={18} aria-hidden="true" />
+                      <div>
+                        <span>{t.wasteHeat.co2}</span>
+                        <strong>{formatNumber(analysis.wasteHeat.co2_avoided_t_year, locale, 0)} t{t.perYear}</strong>
+                      </div>
+                    </article>
+                    <article className="cr-heat-tile">
+                      <Coins size={18} aria-hidden="true" />
+                      <div>
+                        <span>{t.wasteHeat.savings}</span>
+                        <strong>{formatNumber(analysis.wasteHeat.savings_da_year / 1e6, locale)} M DA{t.perYear}</strong>
+                      </div>
+                    </article>
+                    <article className="cr-heat-tile">
+                      <Calculator size={18} aria-hidden="true" />
+                      <div>
+                        <span>{t.wasteHeat.investment}</span>
+                        <strong>
+                          {formatNumber(analysis.wasteHeat.investment_da_range[0] / 1e6, locale)}–{formatNumber(analysis.wasteHeat.investment_da_range[1] / 1e6, locale)} M DA
+                        </strong>
+                        <small>
+                          {t.returnLabel} {analysis.wasteHeat.payback_years_range
+                            ? `${formatNumber(analysis.wasteHeat.payback_years_range[0], locale)}–${formatNumber(analysis.wasteHeat.payback_years_range[1], locale)} ${t.years}`
+                            : "—"}
+                        </small>
+                      </div>
+                    </article>
+                  </div>
+                ) : (
+                  <p className="cr-empty" role={analysis.wasteHeatError ? "alert" : "status"}>
+                    {analysis.wasteHeatError ? t.wasteHeatFailed : t.wasteHeatUnavailable}
+                  </p>
+                )}
+              </section>
+              <div className="cr-actions">
+                <Link className="cr-action primary" to="/simulator"><Play size={14} fill="currentColor" />{t.simulator}</Link>
+                <Link className="cr-action" to={`/report?analysisId=${encodeURIComponent(analysis.id)}`}><FileText size={16} />{t.report}</Link>
+              </div>
               <div className="cr-footer">
                 <p>{t.note}</p>
                 <Link to="/history">{t.history}</Link>

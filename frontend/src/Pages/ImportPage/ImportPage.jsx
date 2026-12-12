@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { analyzeCementCsv } from "../../services/cementAnalytics";
+import { analyzeCementCsv, estimateCementWasteHeat } from "../../services/cementAnalytics";
 import { saveCementAnalysis } from "../../services/cementAnalysisHistory";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (classes .dash, .d-top, .d-side...)
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
@@ -125,6 +125,13 @@ export default function ImportPage({
     try {
       const csvText = await file.text();
       const result = await analyzeCementCsv(file, lang === "fr" ? "French" : "English");
+      let wasteHeat = null;
+      let wasteHeatError = false;
+      try {
+        wasteHeat = await estimateCementWasteHeat(file);
+      } catch {
+        wasteHeatError = true;
+      }
       const monthsCount = Math.max(0, csvText.trim().split(/\r?\n/).length - 1);
       const monthly = getMonthlyCementData(csvText);
       const analysisId = await saveCementAnalysis({
@@ -132,6 +139,8 @@ export default function ImportPage({
         monthsCount,
         monthly,
         result,
+        wasteHeat,
+        wasteHeatError,
       });
       navigate(`/results/cement/${analysisId}`);
     } catch (analysisError) {

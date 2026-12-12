@@ -57,9 +57,6 @@ export default function LoginCard({ t, onSubmit, error, loading }) {
             />
             <span>{t.login.remember}</span>
           </label>
-          <a href="#forgot" className="login-card__link">
-            {t.login.forgot}
-          </a>
         </div>
 
         {error && <p className="login-card__error" role="alert">{error}</p>}
