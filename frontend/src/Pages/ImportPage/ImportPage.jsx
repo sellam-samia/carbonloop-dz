@@ -1,15 +1,21 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { apiRequest } from "../../services/api";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (classes .dash, .d-top, .d-side...)
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
 import DashboardHeader from "../../components/DashboardHeader.jsx";
 import "./ImportPage.css";
 
-const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
-const ALLOWED = ["zip", "csv", "xlsx", "xls"];
+const MAX_SIZE = 2 * 1024 * 1024;
+const ALLOWED = ["csv"];
 
 const SAMPLE_CSV =
-  "code_usine,annee,consommation,emissions_co2,cout_energetique,secteur\n" +
-  "DZ-001,2025,41500,1575,3200000,Industrie\n";
+  "month,production_t,clinker_t,gas_m3,electricity_kwh,diesel_l\n" +
+  Array.from({ length: 25 }, (_, i) => {
+    const date = new Date(2024, i, 1);
+    const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    return `${month},1000,700,8000,12000,500`;
+  }).join('\n');
 
 const P = {
   home: "M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6",
@@ -42,7 +48,9 @@ export default function ImportPage({
   const [error, setError] = useState("");
   const [status, setStatus] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
+  const navigate = useNavigate();
 
   const validate = (f) => {
     const ext = f.name.split(".").pop()?.toLowerCase();
@@ -68,9 +76,30 @@ export default function ImportPage({
   const useSample = () =>
     pickFile(new File([SAMPLE_CSV], "exemple_donnees.csv", { type: "text/csv" }));
 
-  const analyze = () => {
-    if (!file) return;
-    setStatus(true);
+  const analyze = async () => {
+    if (!file || loading) return;
+
+    setError("");
+    setLoading(true);
+    setStatus(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const uploaded = await apiRequest("/imports", {
+        method: "POST",
+        body: formData,
+      });
+
+      await apiRequest(`/imports/${uploaded.id}/analyze`, { method: "POST" });
+      navigate("/results");
+    } catch (requestError) {
+      setStatus(true);
+      setError(requestError instanceof Error ? requestError.message : "Upload failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -102,6 +131,7 @@ export default function ImportPage({
 
               <div
                 className={`imp-drop${dragging ? " drag" : ""}${file ? " has-file" : ""}`}
+                onClick={() => !file && inputRef.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
@@ -110,7 +140,7 @@ export default function ImportPage({
                   ref={inputRef}
                   type="file"
                   hidden
-                  accept=".zip,.csv,.xlsx,.xls"
+                  accept=".csv,text/csv"
                   aria-label={t.chooseFile}
                   onChange={(e) => {
                     pickFile(e.target.files?.[0]);
@@ -143,8 +173,7 @@ export default function ImportPage({
                 )}
               </div>
 
-              {error && <p className="imp-error" role="alert">{t.errors[error]}</p>}
-              {status && <p className="imp-status" role="status">{t.backendNotice}</p>}
+              {error && <p className="imp-error" role="alert">{typeof error === "string" && t.errors?.[error] ? t.errors[error] : error}</p>}
 
               <button type="button" className="imp-outline" onClick={useSample}>
                 <Ico n="folder" size={16} fill="currentColor" />
@@ -176,9 +205,9 @@ export default function ImportPage({
           <section className="imp-card imp-run">
             <h2><span className="imp-num">3</span>{t.analyzeTitle}</h2>
             <p>{t.analyzeDescription}</p>
-            <button type="button" className="imp-analyze" disabled={!file} onClick={analyze}>
+            <button type="button" className="imp-analyze" disabled={!file || loading} onClick={analyze}>
               <Ico n="play" size={14} fill="currentColor" />
-              {t.analyze}
+              {loading ? (lang === "fr" ? "Téléversement…" : "Uploading…") : t.analyze}
             </button>
           </section>
 
