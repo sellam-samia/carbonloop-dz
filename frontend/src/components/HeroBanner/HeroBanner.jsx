@@ -1,4 +1,4 @@
-import LeafIcon from '../LeafIcon/LeafIcon';
+import emblem from '../../assets/Emblème CarbonLoop.svg';
 import './HeroBanner.css';
 
 export default function HeroBanner({ t }) {
@@ -13,7 +13,7 @@ export default function HeroBanner({ t }) {
 
         <div className="hero-banner__divider" aria-hidden="true">
           <span />
-          <LeafIcon size={26} />
+          <img src={emblem} alt="" />
           <span />
         </div>
 

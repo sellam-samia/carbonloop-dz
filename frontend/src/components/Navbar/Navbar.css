@@ -30,12 +30,8 @@
   align-items: center;
   gap: 10px;
 }
-.navbar .logo--md svg {
-  width: 28px;
-  height: 28px;
-}
-.navbar .logo--md .logo__text {
-  font-size: clamp(0.8rem, 1.35vw, 1rem);
+.navbar .logo--md .logo__image {
+  width: clamp(120px, 12vw, 150px);
 }
 .navbar__actions .btn--md {
   padding: 6px 12px;
@@ -49,6 +45,11 @@
   }
   .navbar__links {
     display: none;
+  }
+}
+@media (max-width: 420px) {
+  .navbar .logo--md .logo__image {
+    width: 108px;
   }
 }
 @media (max-width: 600px) {

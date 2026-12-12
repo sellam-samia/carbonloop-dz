@@ -20,8 +20,6 @@ export default function App() {
     () => window.localStorage.getItem('carbonloop-language') === 'en' ? 'en' : 'fr',
   );
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [sidebarHovered, setSidebarHovered] = useState(false);
-  const [sidebarFocused, setSidebarFocused] = useState(false);
   const setLang = (nextLang) => {
     window.localStorage.setItem('carbonloop-language', nextLang);
     setLangState(nextLang);
@@ -30,10 +28,8 @@ export default function App() {
   const dashboardShared = {
     lang,
     onLangChange: setLang,
-    sidebarExpanded: sidebarExpanded || sidebarHovered || sidebarFocused,
+    sidebarExpanded,
     onSidebarToggle: () => setSidebarExpanded((expanded) => !expanded),
-    onSidebarHoverChange: setSidebarHovered,
-    onSidebarFocusChange: setSidebarFocused,
     copy: dashboardPageTranslations[lang],
   };
 

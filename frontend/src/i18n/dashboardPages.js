@@ -9,8 +9,6 @@ export const dashboardPageTranslations = {
       import: 'Importer des données',
       history: 'Historique',
       results: 'Résultats',
-      homeGroup: 'ACCUEIL',
-      dataGroup: 'DONNÉES',
       showSidebar: 'Afficher la barre latérale',
       hideSidebar: 'Réduire la barre latérale',
     },
@@ -67,8 +65,6 @@ export const dashboardPageTranslations = {
     },
     dashboard: {
       title: 'Tableau de bord',
-      export: 'Exporter le rapport',
-      addData: 'Ajouter des données',
       kpis: [
         { label: 'Émissions totales de CO₂', unit: 'tCO₂e', delta: '↑ 3,7 %' },
         { label: 'Alertes d’émissions', delta: '↑ 1 nouvelle', note: '1 alerte prioritaire' },
@@ -233,8 +229,6 @@ export const dashboardPageTranslations = {
       import: 'Import data',
       history: 'History',
       results: 'Results',
-      homeGroup: 'HOME',
-      dataGroup: 'DATA',
       showSidebar: 'Expand sidebar',
       hideSidebar: 'Collapse sidebar',
     },
@@ -291,8 +285,6 @@ export const dashboardPageTranslations = {
     },
     dashboard: {
       title: 'Dashboard',
-      export: 'Export report',
-      addData: 'Add reporting data',
       kpis: [
         { label: 'Total CO₂ emissions', unit: 'tCO₂e', delta: '↑ 3.7%' },
         { label: 'Emission alerts', delta: '↑ 1 new', note: '1 high-priority alert' },

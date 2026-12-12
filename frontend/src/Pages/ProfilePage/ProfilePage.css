@@ -3,7 +3,7 @@
   --card: #f8f5ef;
   --green: #14504a;
   --dark: #14323a;
-  background: #eee9e2;
+  background: var(--page-bg);
   padding: 32px clamp(16px, 2.5vw, 28px) 40px clamp(16px, 2.5vw, 24px);
   color: var(--dark);
   min-width: 0;
@@ -11,7 +11,6 @@
 
 /* Title */
 .pf-head { max-width: 762px; margin-bottom: 38px; }
-.pf-head h1 { font-size: 26px; font-weight: 700; color: var(--green); }
 .pf-head p {
   margin-top: 4px; padding-bottom: 4px;
   font-size: 11px; color: #34495a;
