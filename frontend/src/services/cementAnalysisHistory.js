@@ -1,6 +1,16 @@
+import { apiRequest } from "./api";
+
 const DATABASE = 'carbonloop-cement-analyses';
 const STORE = 'analyses';
 const VERSION = 1;
+
+async function getOwnerId() {
+  const company = await apiRequest('/auth/me');
+  if (company?.id === undefined || company.id === null) {
+    throw new Error('Could not identify the signed-in account');
+  }
+  return String(company.id);
+}
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -34,20 +44,27 @@ async function runRequest(mode, createRequest) {
 }
 
 export async function saveCementAnalysis(analysis) {
+  const ownerId = await getOwnerId();
   const record = {
     ...analysis,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    ownerId,
     createdAt: new Date().toISOString(),
   };
   await runRequest('readwrite', (store) => store.put(record));
   return record.id;
 }
 
-export function getCementAnalysis(id) {
-  return runRequest('readonly', (store) => store.get(id));
+export async function getCementAnalysis(id) {
+  const ownerId = await getOwnerId();
+  const record = await runRequest('readonly', (store) => store.get(id));
+  return record?.ownerId === ownerId ? record : undefined;
 }
 
 export async function listCementAnalyses() {
+  const ownerId = await getOwnerId();
   const records = await runRequest('readonly', (store) => store.getAll());
-  return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return records
+    .filter((record) => record.ownerId === ownerId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
