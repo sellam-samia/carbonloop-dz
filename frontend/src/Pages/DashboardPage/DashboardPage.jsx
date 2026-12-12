@@ -1,32 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiRequest } from "../../services/api";
 import "./DashboardPage.css";
-import "./DashboardPage.css";
-
-// Données de démonstration : remplacez-les par vos appels API
-const USER = "Imene Yaddaden";
-const KPIS = [
-  { label: "Total CO₂ emissions", icon: "cloud", value: "1,575", unit: "tCO₂e", delta: "↑ 3.7%" },
-  { label: "Emission alerts", icon: "bolt", value: "3", delta: "↑ 1 new", note: "1 high-priority alert" },
-  { label: "Emissions intensity", icon: "link", value: "57.4", unit: "kg CO₂e / unit", delta: "↑ 1.1%" },
-  { label: "CO₂ avoided from baseline", icon: "bars", value: "9,320", unit: "tCO₂e / year", delta: "↓ 1.0%", note: "vs. reference baseline" },
-];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const EMISSIONS = [172, 166, 176, 180, 180, 182, 179, 173, 177, 176, 176, 195];
-const ENERGY = [
-  { name: "Natural gas", mwh: 30710, pct: 74, color: "#1f7a4f" },
-  { name: "Electricity", mwh: 9545, pct: 23, color: "#2aa8a8" },
-  { name: "Fuel", mwh: 1245, pct: 3, color: "#f0a63a" },
-];
-const ALERTS = [
-  { color: "#d64545", title: "High natural gas consumption", desc: "Gas use is above the expected range for this period.", time: "Today, 10:42 AM" },
-  { color: "#f0a63a", title: "Abnormal electricity usage", desc: "Electricity use exceeded the daily baseline.", time: "Yesterday, 3:14 PM" },
-  { color: "#1f7a4f", title: "Emissions report available", desc: "The latest emissions report is ready to review.", time: "Dec 15, 9:15 AM" },
-];
-const ACTIVITY = [
-  { icon: "doc", title: "Emissions dashboard updated", time: "Today, 10:30 AM" },
-  { icon: "bars", title: "CO₂ report generated", time: "Yesterday, 4:18 PM" },
-  { icon: "bolt", title: "Energy baseline recalculated", time: "Dec 15, 2025" },
-];
 
 const P = {
   home: "M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6",
@@ -54,12 +29,24 @@ const Ico = ({ n, size = 18 }) => (
   </svg>
 );
 
-function LineChart() {
-  const W = 560, H = 190, L = 28, B = 22, max = 200;
-  const x = (i) => L + (i * (W - L)) / 11;
-  const y = (v) => H - B - (v / max) * (H - B - 6);
-  const line = EMISSIONS.map((v, i) => `${i ? "L" : "M"}${x(i)} ${y(v)}`).join(" ");
-  const area = `${line} L${x(11)} ${y(0)} L${x(0)} ${y(0)} Z`;
+const formatNumber = (value, maximumFractionDigits = 0) =>
+  value == null ? "—" : Number(value).toLocaleString("en-US", { maximumFractionDigits });
+
+function formatMonth(value) {
+  const [year, month] = String(value).split("-").map(Number);
+  return year && month ? new Date(year, month - 1).toLocaleString("en-US", { month: "short" }) : value;
+}
+
+function LineChart({ monthly }) {
+  const W = 560, H = 190, L = 32, B = 22;
+  const maxValue = Math.max(...monthly.map((item) => Number(item.totalT) || 0), 0);
+  const max = maxValue ? Math.ceil(maxValue / 50) * 50 : 1;
+  const x = (i) => monthly.length === 1 ? W / 2 : L + (i * (W - L)) / (monthly.length - 1);
+  const y = (value) => H - B - (value / max) * (H - B - 6);
+  const line = monthly.map((item, i) => `${i ? "L" : "M"}${x(i)} ${y(Number(item.totalT) || 0)}`).join(" ");
+  const area = monthly.length > 1 ? `${line} L${x(monthly.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z` : "";
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Monthly CO₂ emissions">
       <defs>
@@ -68,43 +55,56 @@ function LineChart() {
           <stop offset="1" stopColor="#1f7a4f" stopOpacity="0" />
         </linearGradient>
       </defs>
-      {[0, 50, 100, 150, 200].map((g) => (
-        <g key={g}>
-          <line x1={L} x2={W} y1={y(g)} y2={y(g)} stroke="#e6ebe8" />
-          <text x={L - 6} y={y(g) + 3} textAnchor="end" fontSize="8" fill="#6b7782">{g}</text>
+      {ticks.map((tick) => (
+        <g key={tick}>
+          <line x1={L} x2={W} y1={y(max * tick)} y2={y(max * tick)} stroke="#e6ebe8" />
+          <text x={L - 6} y={y(max * tick) + 3} textAnchor="end" fontSize="8" fill="#6b7782">{formatNumber(max * tick)}</text>
         </g>
       ))}
-      <path d={area} fill="url(#area)" />
-      <path d={line} fill="none" stroke="#1f7a4f" strokeWidth="1.6" />
-      {MONTHS.map((m, i) => (
-        <text key={m} x={x(i)} y={H - 6} textAnchor="middle" fontSize="8" fill="#6b7782">{m}</text>
+      {area && <path d={area} fill="url(#area)" />}
+      {monthly.length > 1 && <path d={line} fill="none" stroke="#1f7a4f" strokeWidth="1.6" />}
+      {monthly.map((item, i) => (
+        <g key={item.month}>
+          <circle cx={x(i)} cy={y(Number(item.totalT) || 0)} r="3" fill={item.isAnomaly ? "#d64545" : "#1f7a4f"} />
+          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="8" fill="#6b7782">{formatMonth(item.month)}</text>
+        </g>
       ))}
-    </svg>
-  );
-}
-
-function Donut() {
-  const r = 54, c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 140 140" className="donut" role="img" aria-label="Energy breakdown">
-      {ENERGY.map((e, index) => {
-        const len = (e.pct / 100) * c;
-        const offset = (ENERGY.slice(0, index).reduce((total, item) => total + item.pct, 0) / 100) * c;
-        const el = (
-          <circle key={e.name} cx="70" cy="70" r={r} fill="none" stroke={e.color} strokeWidth="16"
-            strokeDasharray={`${len - 1.5} ${c - len + 1.5}`} strokeDashoffset={-offset}
-            transform="rotate(-90 70 70)" />
-        );
-        return el;
-      })}
-      <text x="70" y="70" textAnchor="middle" fontSize="22" fontWeight="700" fill="#0f2c3f">41.5k</text>
-      <text x="70" y="85" textAnchor="middle" fontSize="8" fill="#6b7782">Total MWh</text>
     </svg>
   );
 }
 
 export default function DashboardPage() {
   const [lang, setLang] = useState("fr");
+  const [dashboard, setDashboard] = useState(null);
+  const [company, setCompany] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([apiRequest("/dashboard"), apiRequest("/company")])
+      .then(([dashboardData, companyData]) => {
+        if (!active) return;
+        setDashboard(dashboardData);
+        setCompany(companyData);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : "Unable to load dashboard.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hasAnalysis = dashboard?.hasAnalysis;
+  const monthly = hasAnalysis ? dashboard.monthly : [];
+  const processShare = Number(dashboard?.processSharePct) || 0;
+  const actionNames = dashboard?.avoidable?.actionNames || [];
 
   return (
     <div className="dash">
@@ -125,8 +125,8 @@ export default function DashboardPage() {
               <button key={c} type="button" aria-pressed={lang === c} onClick={() => setLang(c)}>{c.toUpperCase()}</button>
             ))}
           </div>
-          <button type="button" className="d-user" aria-label={USER}>
-            <span className="d-avatar"><Ico n="user" size={20} /></span><span className="d-user-name">{USER}</span><Ico n="chevron" size={16} />
+          <button type="button" className="d-user" aria-label={company?.name || "My account"}>
+            <span className="d-avatar"><Ico n="user" size={20} /></span><span className="d-user-name">{company?.name || "My account"}</span><Ico n="chevron" size={16} />
           </button>
         </div>
       </header>
@@ -146,86 +146,104 @@ export default function DashboardPage() {
             <h1>Tableau de bord</h1>
             <div>
               <button type="button" className="d-btn"><Ico n="download" size={14} />Export report</button>
-              <button type="button" className="d-btn primary"><Ico n="plus" size={14} />Add reporting data</button>
+              <Link to="/import" className="d-btn primary"><Ico n="plus" size={14} />Add reporting data</Link>
             </div>
           </div>
 
+          {loading && <p className="dashboard-state" role="status">Loading dashboard…</p>}
+          {error && <p className="dashboard-state error" role="alert">{error}</p>}
+
           <section className="d-kpis">
-            {KPIS.map((k) => (
-              <article className="d-card kpi" key={k.label}>
-                <h3>{k.label}<span className="ic"><Ico n={k.icon} /></span></h3>
-                <p className="val">{k.value} {k.unit && <small>{k.unit}</small>}</p>
-                <p className="delta">{k.delta}</p>
-                {k.note && <p className="note">{k.note}</p>}
-              </article>
-            ))}
+            <article className="d-card kpi">
+              <h3>Total CO₂ emissions<span className="ic"><Ico n="cloud" /></span></h3>
+              <p className="val">{formatNumber(dashboard?.co2Total12m, 2)} <small>tCO₂e</small></p>
+              <p className="note">Latest completed analysis</p>
+            </article>
+            <article className="d-card kpi">
+              <h3>Emission anomalies<span className="ic"><Ico n="bolt" /></span></h3>
+              <p className="val">{hasAnalysis ? formatNumber(dashboard.anomalies.total) : "—"}</p>
+              <p className="note">Detected in latest analysis</p>
+            </article>
+            <article className="d-card kpi">
+              <h3>Process emissions<span className="ic"><Ico n="link" /></span></h3>
+              <p className="val">{formatNumber(dashboard?.co2Process12m, 2)} <small>tCO₂e</small></p>
+              <p className="note">{hasAnalysis ? `${formatNumber(processShare)}% of total` : "Latest completed analysis"}</p>
+            </article>
+            <article className="d-card kpi">
+              <h3>CO₂ avoidable<span className="ic"><Ico n="bars" /></span></h3>
+              <p className="val">{formatNumber(dashboard?.avoidable?.co2AvoidedT, 2)} <small>tCO₂e</small></p>
+              <p className="note">Based on the default optimization</p>
+            </article>
           </section>
 
           <section className="d-row two">
             <article className="d-card">
               <h2>Monthly CO₂ emissions</h2>
-              <div className="meta"><span>Emissions (tCO₂e)</span><strong>Total: 1,575 tCO₂e</strong></div>
-              <LineChart />
+              {hasAnalysis && monthly.length > 0 ? (
+                <>
+                  <div className="meta"><span>Emissions (tCO₂e)</span><strong>Total: {formatNumber(dashboard.co2Total12m, 2)} tCO₂e</strong></div>
+                  <LineChart monthly={monthly} />
+                </>
+              ) : <p className="dashboard-empty">{loading ? "Loading analysis data…" : "No completed analysis yet. Import data to see monthly emissions."}</p>}
             </article>
             <article className="d-card">
-              <h2>Energy consumption breakdown</h2>
-              <p className="sub">December 2025 · by energy source</p>
-              <Donut />
+              <h2>Emission anomalies</h2>
+              <p className="sub">{hasAnalysis ? dashboard.filename : "Latest completed analysis"}</p>
               <ul className="legend">
-                {ENERGY.map((e) => (
-                  <li key={e.name}>
-                    <i style={{ background: e.color }} />{e.name}
-                    <b>{e.mwh.toLocaleString("en-US")} MWh</b><em>{e.pct}%</em>
-                  </li>
-                ))}
+                <li><i style={{ background: "#d64545" }} />Gas anomalies <b>{hasAnalysis ? formatNumber(dashboard.anomalies.gas) : "—"}</b></li>
+                <li><i style={{ background: "#f0a63a" }} />Electricity anomalies <b>{hasAnalysis ? formatNumber(dashboard.anomalies.electricity) : "—"}</b></li>
               </ul>
             </article>
           </section>
 
           <section className="d-row three">
             <article className="d-card perf">
-              <p className="eyebrow">ENVIRONMENTAL PERFORMANCE</p>
-              <h2>Efficiency &amp; reduction target <Ico n="trend" size={16} /></h2>
+              <p className="eyebrow">PROCESS EMISSIONS</p>
+              <h2>Share of total emissions <Ico n="trend" size={16} /></h2>
               <div className="score">
                 <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
                   <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="4" />
                   <circle cx="40" cy="40" r="35" fill="none" stroke="#4fbf8a" strokeWidth="4" strokeLinecap="round"
-                    strokeDasharray={`${0.97 * 2 * Math.PI * 35} 999`} transform="rotate(-90 40 40)" />
+                    strokeDasharray={`${(processShare / 100) * 2 * Math.PI * 35} 999`} transform="rotate(-90 40 40)" />
                 </svg>
-                <div className="num"><b>97</b><span>OUT OF 100</span></div>
+                <div className="num"><b>{hasAnalysis ? formatNumber(processShare) : "—"}</b><span>PERCENT</span></div>
                 <div>
-                  <h4>Energy efficiency score</h4>
-                  <p>Based on energy use and production output.</p>
-                  <span className="badge">Above benchmark</span>
+                  <h4>{formatNumber(dashboard?.co2Process12m, 2)} tCO₂e</h4>
+                  <p>Process emissions in the latest completed analysis.</p>
                 </div>
               </div>
-              <div className="prog"><span>Progress toward CO₂ target</span><b>62%</b></div>
-              <div className="bar"><i style={{ width: "62%" }} /></div>
-              <p className="goal">Goal: 15% lower emissions vs. baseline</p>
+              <div className="prog"><span>Process emissions share</span><b>{hasAnalysis ? `${formatNumber(processShare)}%` : "—"}</b></div>
+              <div className="bar"><i style={{ width: `${Math.min(processShare, 100)}%` }} /></div>
+              <p className="goal">From analysis {dashboard?.analysisId ?? "—"}</p>
             </article>
 
             <article className="d-card">
-              <p className="eyebrow dark">NOTIFICATIONS</p>
-              <h2>Recent alerts <a href="/alerts">View all</a></h2>
+              <p className="eyebrow dark">OPTIMIZATION</p>
+              <h2>Potential savings</h2>
               <ul className="alerts">
-                {ALERTS.map((a) => (
-                  <li key={a.title}>
-                    <i style={{ background: a.color }} />
-                    <div><h4>{a.title}</h4><p>{a.desc}</p><time>{a.time}</time></div>
-                  </li>
-                ))}
+                <li>
+                  <i style={{ background: "#1f7a4f" }} />
+                  <div><h4>{formatNumber(dashboard?.avoidable?.savingsDaYear, 2)} DA / year</h4><p>Estimated annual savings from the default optimization.</p></div>
+                </li>
+                <li>
+                  <i style={{ background: "#2aa8a8" }} />
+                  <div><h4>{formatNumber(dashboard?.avoidable?.co2AvoidedT, 2)} tCO₂e</h4><p>Potential avoided emissions.</p></div>
+                </li>
               </ul>
             </article>
 
             <article className="d-card">
-              <p className="eyebrow dark">AUDIT TRAIL</p>
-              <h2>Recent activity <Ico n="plus" size={18} /></h2>
+              <p className="eyebrow dark">LATEST ANALYSIS</p>
+              <h2>Analysis details</h2>
               <ul className="acts">
-                {ACTIVITY.map((a) => (
-                  <li key={a.title}>
-                    <span className="ic"><Ico n={a.icon} /></span>
-                    <div><h4>{a.title}</h4><p>{a.time}</p></div>
-                    <Ico n="check" size={16} />
+                <li>
+                  <span className="ic"><Ico n="doc" /></span>
+                  <div><h4>{hasAnalysis ? dashboard.filename : "No completed analysis"}</h4><p>{dashboard?.analyzedAt ? new Date(dashboard.analyzedAt).toLocaleString() : "Import and analyze a data file to begin."}</p></div>
+                </li>
+                {actionNames.map((name) => (
+                  <li key={name}>
+                    <span className="ic"><Ico n="check" /></span>
+                    <div><h4>{name}</h4><p>Recommended optimization</p></div>
                   </li>
                 ))}
               </ul>

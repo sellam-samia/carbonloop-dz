@@ -1,29 +1,49 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../DashboardPage/DashboardPage.css"; // header + sidebar (.dash, .d-top, .d-side...)
+import { apiRequest } from "../../services/api";
 import "./ProfilePage.css";
 
-const USER = "Imene Yaddaden";
-
-// Demo data: replace with your API call (GET /api/profile)
 const INITIAL = {
-  company: "Cimenterie Demo SPA",
-  plant: "Usine de Démo",
-  email: "karim@cimenterie.dz",
-  sector: "Cimenterie",
+  company: "",
+  plant: "",
+  email: "",
+  sector: "",
   lang: "fr",
-  gasPrice: "12.00",
-  elecPrice: "5.00",
-  preheaterTemp: "350",
-  coolerTemp: "300",
-  humidity: "5.00",
+  gasPrice: "",
+  elecPrice: "",
+  preheaterTemp: "",
+  coolerTemp: "",
+  humidity: "",
+  createdAt: "",
 };
-const CREATED_AT = "11 Décembre 2026 – 16:33";
 
-const SECTORS = ["Cimenterie", "Sidérurgie", "Chimie", "Agroalimentaire", "Verre", "Autre"];
+const SECTORS = ["Cimenterie", "Sidérurgie", "Industrie chimique", "Agroalimentaire"];
 const LANGS = [
   { code: "fr", label: "Français" },
-  { code: "en", label: "English" },
+  { code: "ar", label: "العربية" },
 ];
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("fr-FR");
+}
+
+function mapCompanyToProfile(company) {
+  return {
+    company: company.name ?? "",
+    plant: company.plantName ?? "",
+    email: company.email ?? "",
+    sector: company.sector?.name ?? "",
+    lang: company.language ?? "fr",
+    gasPrice: String(company.gasPriceDa ?? ""),
+    elecPrice: String(company.elecPriceDa ?? ""),
+    preheaterTemp: String(company.preheaterTemp ?? ""),
+    coolerTemp: String(company.coolerTemp ?? ""),
+    humidity: String(company.moisturePct ?? ""),
+    createdAt: formatDate(company.createdAt),
+  };
+}
 
 const P = {
   home: "M3 11 12 3l9 8M5 9.500V21h14V9.500M10 21v-6h4v6",
@@ -58,7 +78,7 @@ function Field({ label, icon, name, value, onChange, disabled, error, type = "te
   return (
     <label className="pf-field">
       <span className="pf-label">
-        {label} {onChange && <em>*</em>}
+        {label} {onChange && !disabled && <em>*</em>}
       </span>
       <span className={`pf-box${error ? " err" : ""}${options ? " sel" : ""}`}>
         {flag ? <i className={`pf-flag ${flag}`} /> : <Ico n={icon} size={15} />}
@@ -84,45 +104,116 @@ function Field({ label, icon, name, value, onChange, disabled, error, type = "te
 
 export default function ProfilePage() {
   const [lang, setLang] = useState("fr");
-  const [saved, setSaved] = useState(INITIAL);   // data shown in the banner
-  const [form, setForm] = useState(INITIAL);     // data being edited
+  const [saved, setSaved] = useState(INITIAL);
+  const [form, setForm] = useState(INITIAL);
   const [editing, setEditing] = useState(false);
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  useEffect(() => {
+    let active = true;
+
+    apiRequest("/company")
+      .then((company) => {
+        if (!active) return;
+        const profile = mapCompanyToProfile(company);
+        setSaved(profile);
+        setForm(profile);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error instanceof Error ? error.message : "Impossible de charger le profil.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const onChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
     setErrors((er) => ({ ...er, [name]: "" }));
+    setFeedback({ type: "", message: "" });
   };
 
   const validate = () => {
     const er = {};
-    const required = ["company", "plant", "email", "gasPrice", "elecPrice", "preheaterTemp", "coolerTemp", "humidity"];
+    const required = ["company", "plant"];
     required.forEach((k) => { if (!String(form[k]).trim()) er[k] = "Champ obligatoire"; });
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) er.email = "Email invalide";
-    ["gasPrice", "elecPrice", "preheaterTemp", "coolerTemp", "humidity"].forEach((k) => {
-      if (form[k] && isNaN(Number(form[k]))) er[k] = "Nombre requis";
+    const numericRanges = {
+      gasPrice: [0.01, 100000],
+      elecPrice: [0.01, 100000],
+      preheaterTemp: [0, 2000],
+      coolerTemp: [0, 2000],
+      humidity: [0, 100],
+    };
+    Object.entries(numericRanges).forEach(([key, [min, max]]) => {
+      const value = Number(form[key]);
+      if (!String(form[key]).trim() || !Number.isFinite(value)) er[key] = "Nombre requis";
+      else if (value < min || value > max) er[key] = "Valeur hors limites";
     });
     return er;
   };
 
-  const toggleEdit = () => {
-    if (!editing) { setEditing(true); return; }
+  const toggleEdit = async () => {
+    if (!editing) {
+      setFeedback({ type: "", message: "" });
+      setEditing(true);
+      return;
+    }
     const er = validate();
     setErrors(er);
     if (Object.keys(er).length) return;
-    // TODO: connect the backend
-    // await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-    setSaved(form);
-    setEditing(false);
+
+    setSaving(true);
+    setFeedback({ type: "", message: "" });
+    try {
+      const company = await apiRequest("/company", {
+        method: "PUT",
+        body: JSON.stringify({
+          name: form.company.trim(),
+          plantName: form.plant.trim(),
+          gasPriceDa: Number(form.gasPrice),
+          elecPriceDa: Number(form.elecPrice),
+          preheaterTemp: Number(form.preheaterTemp),
+          coolerTemp: Number(form.coolerTemp),
+          moisturePct: Number(form.humidity),
+          language: form.lang,
+        }),
+      });
+      const profile = mapCompanyToProfile(company);
+      setSaved(profile);
+      setForm(profile);
+      setEditing(false);
+      setFeedback({ type: "success", message: "Profil enregistré." });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: error instanceof Error ? error.message : "Impossible d’enregistrer le profil.",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const cancel = () => { setForm(saved); setErrors({}); setEditing(false); };
+  const cancel = () => {
+    setForm(saved);
+    setErrors({});
+    setFeedback({ type: "", message: "" });
+    setEditing(false);
+  };
 
   const f = (name, extra = {}) => ({
     name, value: form[name], disabled: !editing, error: errors[name],
     onChange: editing ? onChange : undefined, ...extra,
   });
+  const sectorOptions = [...new Set([form.sector, ...SECTORS].filter(Boolean))];
 
   return (
     <div className="dash">
@@ -145,9 +236,9 @@ export default function ProfilePage() {
               </button>
             ))}
           </div>
-          <button type="button" className="d-user" aria-label={USER}>
+          <button type="button" className="d-user" aria-label={saved.company || "Compte"}>
             <span className="d-avatar"><Ico n="user" size={20} /></span>
-            <span className="d-user-name">{USER}</span>
+            <span className="d-user-name">{saved.company || "Compte"}</span>
             <Ico n="chevron" size={16} />
           </button>
         </div>
@@ -169,7 +260,12 @@ export default function ProfilePage() {
             <p>Consultez et gérez les informations de votre entreprise et de votre site industriel.</p>
           </div>
 
-          {/* Overview banner */}
+          {(loading || loadError || feedback.message) && (
+            <p className={`pf-feedback ${loadError || feedback.type === "error" ? "error" : feedback.type}`} role={loadError || feedback.type === "error" ? "alert" : "status"}>
+              {loading ? "Chargement du profil…" : loadError || feedback.message}
+            </p>
+          )}
+
           <section className="pf-banner">
             <div className="pf-banner-info">
               <h2><Ico n="chart" size={20} />Aperçu de votre profil</h2>
@@ -181,9 +277,9 @@ export default function ProfilePage() {
               </ul>
             </div>
             <div className="pf-banner-actions">
-              <button type="button" className="pf-edit" onClick={toggleEdit}>
+              <button type="button" className="pf-edit" onClick={toggleEdit} disabled={loading || saving || Boolean(loadError)}>
                 <Ico n="pencil" size={16} />
-                {editing ? "Enregistrer" : "Modifier le profil"}
+                {saving ? "Enregistrement…" : editing ? "Enregistrer" : "Modifier le profil"}
               </button>
               {editing && <button type="button" className="pf-cancel" onClick={cancel}>Annuler</button>}
             </div>
@@ -196,8 +292,8 @@ export default function ProfilePage() {
                 <div className="pf-two">
                   <Field label="Nom de l’entreprise" icon="building" {...f("company")} />
                   <Field label="Nom de l’usine" icon="pin" {...f("plant")} />
-                  <Field label="Email professionnel" icon="mail" type="email" {...f("email")} />
-                  <Field label="Secteur d’activité" icon="chart" options={SECTORS} {...f("sector")} />
+                  <Field label="Email professionnel" icon="mail" type="email" {...f("email", { disabled: true })} />
+                  <Field label="Secteur d’activité" icon="chart" options={sectorOptions} {...f("sector", { disabled: true })} />
                 </div>
               </article>
 
@@ -208,7 +304,7 @@ export default function ProfilePage() {
                     flag={form.lang === "fr" ? "fr" : undefined} {...f("lang")} />
                   <label className="pf-field">
                     <span className="pf-label">Date de création</span>
-                    <span className="pf-box"><Ico n="calendar" size={15} /><input value={CREATED_AT} disabled readOnly /></span>
+                    <span className="pf-box"><Ico n="calendar" size={15} /><input value={form.createdAt} disabled readOnly /></span>
                   </label>
                 </div>
               </article>
