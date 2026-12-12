@@ -51,6 +51,7 @@ export default function ImportPage({
   const [requestError, setRequestError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -129,6 +130,7 @@ export default function ImportPage({
 
               <div
                 className={`imp-drop${dragging ? " drag" : ""}${file ? " has-file" : ""}`}
+                onClick={() => !file && inputRef.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
