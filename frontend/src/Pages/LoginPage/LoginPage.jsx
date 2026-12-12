@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar/Navbar';
 import Hero from '../../components/Hero/Hero';
 import LoginCard from '../../components/LoginCard/LoginCard';
-import { apiRequest, saveAuthToken } from '../../services/api';
+import { apiRequest, clearAuthToken, saveAuthToken } from '../../services/api';
 import './LoginPage.css';
 
 export default function LoginPage({ t, lang, onLangChange }) {
@@ -14,6 +14,7 @@ export default function LoginPage({ t, lang, onLangChange }) {
   const handleLogin = async ({ email, password, remember }) => {
     setError('');
     setLoading(true);
+    clearAuthToken();
     try {
       const { token } = await apiRequest('/auth/login', {
         method: 'POST',

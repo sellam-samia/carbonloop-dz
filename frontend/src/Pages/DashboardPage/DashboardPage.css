@@ -35,6 +35,7 @@
 .d-body.sidebar-expanded { grid-template-columns: 193px minmax(0, 1fr); }
 .d-body > main { min-width: 0; }
 .d-side {
+  display: flex; flex-direction: column;
   min-width: 0; overflow: hidden; background: var(--sage); padding: 18px 0;
 }
 .dash .d-group { display: none; padding: 0 14px; margin: 10px 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #2c4a42; }
@@ -42,6 +43,12 @@
 .d-body.sidebar-expanded .d-group { display: block; }
 .d-body.sidebar-expanded .d-link { justify-content: flex-start; gap: 16px; padding: 12px 14px; font-size: 13.500px; }
 .d-link.on { background: rgba(255,255,255,.35); font-weight: 600; }
+.dash .d-logout {
+  width: 100%; margin: 8px 0 4px; color: #7a2e2e;
+  border-top: 1px solid rgba(15,44,63,.12); border-bottom: 1px solid rgba(15,44,63,.12);
+  background: rgba(255,255,255,.18);
+}
+.dash .d-logout:hover { background: rgba(255,255,255,.65); }
 .d-main { padding: 51px clamp(16px, 5.5vw, 74px) 20px clamp(16px, 5.500vw, 62px); }
 
 .d-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
