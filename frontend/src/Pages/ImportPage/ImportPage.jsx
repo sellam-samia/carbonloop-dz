@@ -40,6 +40,45 @@ const Ico = ({ n, size = 18, fill = "none" }) => (
   </svg>
 );
 
+function getMonthlyCementData(csvText) {
+  const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length < 2) return [];
+
+  const headers = lines[0].split(',').map((header) => header.trim());
+  const index = Object.fromEntries(headers.map((header, position) => [header, position]));
+  const rows = [];
+
+  for (const line of lines.slice(1)) {
+    const cells = line.split(',').map((cell) => cell.trim());
+    const month = cells[index.month];
+    if (!month) continue;
+
+    const production = Number(cells[index.production_t]);
+    const clinker = Number(cells[index.clinker_t]);
+    const gas = Number(cells[index.gas_m3]);
+    const electricity = Number(cells[index.electricity_kwh]);
+    const diesel = Number(cells[index.diesel_l]);
+    if (![production, clinker, gas, electricity, diesel].every(Number.isFinite)) continue;
+
+    const gasT = gas * 1.95 / 1000;
+    const electricityT = electricity * 0.55 / 1000;
+    const dieselT = diesel * 2.68 / 1000;
+    const processT = clinker * 0.52;
+
+    rows.push({
+      month,
+      totalT: Number((gasT + electricityT + dieselT + processT).toFixed(3)),
+      gasT: Number(gasT.toFixed(3)),
+      electricityT: Number(electricityT.toFixed(3)),
+      dieselT: Number(dieselT.toFixed(3)),
+      processT: Number(processT.toFixed(3)),
+      isAnomaly: false,
+    });
+  }
+
+  return rows.sort((a, b) => a.month.localeCompare(b.month)).slice(-12);
+}
+
 export default function ImportPage({
   lang, onLangChange, sidebarExpanded, onSidebarToggle,
   copy,
@@ -84,11 +123,14 @@ export default function ImportPage({
     setSubmitting(true);
     setRequestError("");
     try {
+      const csvText = await file.text();
       const result = await analyzeCementCsv(file, lang === "fr" ? "French" : "English");
-      const monthsCount = Math.max(0, (await file.text()).trim().split(/\r?\n/).length - 1);
+      const monthsCount = Math.max(0, csvText.trim().split(/\r?\n/).length - 1);
+      const monthly = getMonthlyCementData(csvText);
       const analysisId = await saveCementAnalysis({
         filename: file.name,
         monthsCount,
+        monthly,
         result,
       });
       navigate(`/results/cement/${analysisId}`);

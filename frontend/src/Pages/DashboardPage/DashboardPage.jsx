@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../services/api";
+import { listCementAnalyses } from "../../services/cementAnalysisHistory";
 import DashboardSidebar from "../../components/DashboardSidebar.jsx";
 import DashboardHeader from "../../components/DashboardHeader.jsx";
 
@@ -99,6 +100,65 @@ function LineChart({ monthly, label }) {
   );
 }
 
+function cementRecordToDashboard(record) {
+  if (!record?.result?.latest_month_co2) return null;
+
+  const emissions = record.result.latest_month_co2;
+  const alerts = Array.isArray(record.result.alerts) ? record.result.alerts : [];
+  const recommendations = new Map();
+
+  alerts.forEach((alert) => {
+    (alert.recommendations || []).forEach((item) => {
+      if (item?.id) recommendations.set(item.id, item);
+    });
+  });
+
+  const actionNames = [...recommendations.values()].map((item) => item.name).filter(Boolean);
+  const co2AvoidedT = [...recommendations.values()].reduce(
+    (sum, item) => sum + (Number(item.co2_avoided_t) || 0),
+    0,
+  );
+  const savingsDaYear = [...recommendations.values()].reduce(
+    (sum, item) => sum + (Number(item.savings_da_year) || 0),
+    0,
+  );
+
+  const anomalyMonths = new Set(alerts.map((alert) => alert.month).filter(Boolean));
+  const parsedMonthly = Array.isArray(record.monthly)
+    ? record.monthly.map((item) => ({ ...item, isAnomaly: anomalyMonths.has(item.month) }))
+    : [];
+
+  const co2Total = parsedMonthly.length
+    ? parsedMonthly.reduce((sum, item) => sum + (Number(item.totalT) || 0), 0)
+    : (Number(emissions.total) || 0);
+  const co2Process = parsedMonthly.length
+    ? parsedMonthly.reduce((sum, item) => sum + (Number(item.processT) || 0), 0)
+    : (Number(emissions.process) || 0);
+
+  const latestMonth = parsedMonthly.length
+    ? parsedMonthly[parsedMonthly.length - 1].month
+    : (alerts.map((alert) => alert.month).filter(Boolean).sort().at(-1) || record.createdAt?.slice(0, 7));
+
+  return {
+    hasAnalysis: true,
+    analysisId: record.id,
+    filename: record.filename,
+    analyzedAt: record.createdAt,
+    co2Total12m: co2Total,
+    co2Process12m: co2Process,
+    processSharePct: co2Total > 0 ? Math.round((co2Process / co2Total) * 100) : 0,
+    anomalies: {
+      total: alerts.length,
+      gas: alerts.filter((alert) => ["gas_m3", "GAS", "gas"].includes(alert.source)).length,
+      electricity: alerts.filter((alert) => ["electricity_kwh", "ELECTRICITY", "electricity"].includes(alert.source)).length,
+    },
+    avoidable: { co2AvoidedT, savingsDaYear, actionNames },
+    monthly: parsedMonthly.length
+      ? parsedMonthly
+      : (latestMonth ? [{ month: latestMonth, totalT: Number(emissions.total) || 0, isAnomaly: alerts.length > 0 }] : []),
+  };
+}
+
 export default function DashboardPage({
   lang, onLangChange, sidebarExpanded, onSidebarToggle,
   copy,
@@ -114,10 +174,20 @@ export default function DashboardPage({
   useEffect(() => {
     let active = true;
 
-    Promise.all([apiRequest("/dashboard"), apiRequest("/company")])
-      .then(([dashboardData, companyData]) => {
+    Promise.all([
+      apiRequest("/dashboard").catch(() => ({ hasAnalysis: false })),
+      apiRequest("/company").catch(() => null),
+      listCementAnalyses().catch(() => []),
+    ])
+      .then(([dashboardData, companyData, cementAnalyses]) => {
         if (!active) return;
-        setDashboard(dashboardData);
+
+        let nextDashboard = dashboardData;
+        if (!dashboardData?.hasAnalysis && cementAnalyses.length > 0) {
+          nextDashboard = cementRecordToDashboard(cementAnalyses[0]) || dashboardData;
+        }
+
+        setDashboard(nextDashboard);
         setCompany(companyData);
       })
       .catch((requestError) => {
