@@ -118,6 +118,6 @@ Add your database and JWT settings to the backend `.env` as well.
 
 ## Team
 
-Aya Boudab, Hadil Chebbah, Iman Yaddaden team.
+Aya Boudab, Hadil Chebbah, Iman Yaddaden.
 
 Built for the HACKIN organised by CSE.
